@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Prism" />
-  <meta name="theme-color" content="#06070b" />
+  <meta name="theme-color" content="#050608" />
   <title>Prism — Дневник</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
@@ -16,24 +16,41 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #06070b;
-      --glass: rgba(22, 25, 35, 0.58);
-      --glass-strong: rgba(26, 30, 44, 0.78);
-      --border: rgba(255, 255, 255, 0.09);
-      --border-hi: rgba(255, 255, 255, 0.17);
-      --text: #f3f5fa;
-      --muted: #8b94a9;
-      --accent: #7c9cff;
-      --accent-2: #a87cff;
-      --green: #3ddc97;
-      --blue: #58a6ff;
-      --amber: #ffb84d;
-      --red: #ff5f6d;
-      --radius: 22px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #050608;
+      --surface: rgba(20, 22, 28, 0.72);
+      --surface-hi: rgba(30, 33, 42, 0.84);
+      --surface-solid: #111318;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(255, 255, 255, 0.15);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.075);
+      --text: #f4f6fa;
+      --text-2: #b8c0d0;
+      --muted: #767f92;
+
+      /* Dynamic Accent (меняется в Профиле) */
+      --accent: #7da8ff;
+      --accent-rgb: 125, 168, 255;
+      --accent-fg: #050608;
+
+      --green: #38d996;
+      --blue: #63a4ff;
+      --amber: #f5b44c;
+      --red: #ff5e6c;
+
+      --r-lg: 24px;
+      --r-md: 18px;
+      --r-sm: 12px;
+
+      /* 120Hz Spring Curves */
+      --spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+      --spring-soft: cubic-bezier(0.25, 1, 0.32, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       margin: 0;
@@ -41,53 +58,43 @@
       min-height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
       overflow-x: hidden;
     }
 
-    .ambient {
+    /* Тонкий холодный свет сверху вместо ИИ-пятен */
+    .top-glow {
       position: fixed;
-      inset: 0;
-      z-index: 0;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(520px, 120vw);
+      height: 240px;
+      background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.14) 0%, transparent 72%);
       pointer-events: none;
-      overflow: hidden;
-    }
-    .ambient::before, .ambient::after {
-      content: '';
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(95px);
-      opacity: 0.32;
-    }
-    .ambient::before {
-      width: 340px; height: 340px;
-      top: -90px; left: -80px;
-      background: radial-gradient(circle, #5b7cff, transparent 70%);
-    }
-    .ambient::after {
-      width: 380px; height: 380px;
-      bottom: -110px; right: -100px;
-      background: radial-gradient(circle, #9a5bff, transparent 70%);
+      z-index: 0;
+      transition: background 0.5s var(--ease-out);
     }
 
     .app {
       position: relative;
       z-index: 1;
-      max-width: 560px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 16px) + 14px) 16px calc(env(safe-area-inset-bottom, 16px) + 96px);
+      padding: calc(env(safe-area-inset-top, 14px) + 12px) 16px calc(env(safe-area-inset-bottom, 16px) + 104px);
     }
 
     .glass {
-      background: var(--glass);
-      backdrop-filter: blur(24px) saturate(140%);
-      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      background: var(--surface);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), var(--specular);
     }
 
+    /* Top Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -98,227 +105,351 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
-    .brand-dot {
-      width: 32px; height: 32px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 15px; color: #06070b;
-      box-shadow: 0 4px 16px rgba(124, 156, 255, 0.35);
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.34);
+      box-shadow: var(--specular);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 16px;
+      transition: all 0.35s var(--spring-soft);
     }
-    .brand h1 {
+    .brand-title {
       margin: 0;
       font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
     }
-    .brand span {
-      display: block;
+    .brand-sub {
       font-size: 11px;
-      color: var(--muted);
       font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    .icon-btn {
+    /* Buttons */
+    .btn {
       height: 38px;
       padding: 0 14px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--specular);
       color: var(--text);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.18s var(--ease), border-color 0.18s;
-    }
-    .icon-btn:active { transform: scale(0.95); }
-    .icon-btn.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06070b;
-      border-color: transparent;
-    }
-    .icon-btn.danger {
-      color: var(--red);
-      border-color: rgba(255, 95, 109, 0.25);
-    }
-    .full-btn {
-      width: 100%;
       justify-content: center;
-      height: 42px;
+      gap: 7px;
+      cursor: pointer;
       text-decoration: none;
+      user-select: none;
+      transition: transform 0.22s var(--spring), background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .btn:active {
+      transform: scale(0.94);
+    }
+    .btn-icon {
+      width: 38px;
+      padding: 0;
+      border-radius: 13px;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.28);
+    }
+    .btn-soft {
+      background: rgba(var(--accent-rgb), 0.13);
+      border-color: rgba(var(--accent-rgb), 0.28);
+      color: var(--accent);
+    }
+    .btn-danger {
+      background: rgba(255, 94, 108, 0.1);
+      border-color: rgba(255, 94, 108, 0.24);
+      color: var(--red);
+    }
+    .btn-full {
+      width: 100%;
+      height: 44px;
+      border-radius: 16px;
+    }
+    .btn.spinning svg {
+      animation: spin 0.7s linear infinite;
     }
 
+    /* Toast */
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 12px) + 12px);
+      top: calc(env(safe-area-inset-top, 12px) + 10px);
       left: 50%;
-      transform: translateX(-50%) translateY(-120%);
-      z-index: 100;
+      transform: translateX(-50%) translateY(-130%) scale(0.94);
+      opacity: 0;
+      z-index: 120;
       padding: 10px 16px;
-      border-radius: 14px;
-      background: var(--glass-strong);
+      border-radius: 99px;
+      background: rgba(20, 23, 30, 0.9);
       border: 1px solid var(--border-hi);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      font-size: 13px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), var(--specular);
+      font-size: 12.5px;
       font-weight: 600;
+      color: var(--text);
       max-width: 90vw;
-      text-align: center;
-      transition: transform 0.35s var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      transition: transform 0.42s var(--spring), opacity 0.28s var(--ease-out);
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+    }
 
-    /* Login & Video Guide */
-    .video-wrap {
-      margin-bottom: 14px;
-      padding: 10px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
+    /* Tab transitions */
+    .tab-view {
+      display: none;
     }
-    .video-wrap video {
-      width: 100%;
-      max-height: 420px;
-      border-radius: 12px;
+    .tab-view.active {
       display: block;
-      background: #000;
+      animation: tabEnter 0.36s var(--spring-soft) both;
     }
-    .video-caption {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin: 0 0 8px 2px;
+    @keyframes tabEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .step-card {
-      padding: 14px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04);
+
+    /* Staggered card animation */
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes slideFromRight {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromLeft {
+      from { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .anim-card {
+      animation: cardRise 0.4s var(--spring-soft) both;
+      animation-delay: calc(var(--i, 0) * 28ms);
+    }
+    .slide-next { animation: slideFromRight 0.32s var(--spring-soft) both; }
+    .slide-prev { animation: slideFromLeft 0.32s var(--spring-soft) both; }
+
+    /* Quick action bar in Schedule (Radar & Attendance like Android) */
+    .quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .quick-pill {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-    .step-head {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--specular);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), border-color 0.2s, background 0.2s;
     }
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      background: rgba(124, 156, 255, 0.18);
-      border: 1px solid rgba(124, 156, 255, 0.4);
+    .quick-pill:active { transform: scale(0.96); }
+    .quick-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: rgba(var(--accent-rgb), 0.16);
       color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
       display: grid;
       place-items: center;
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
     }
-    .step-title {
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .step-text {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-      margin: 0 0 10px;
+    .quick-count.alert {
+      background: rgba(255, 94, 108, 0.16);
+      color: var(--red);
     }
 
-    .tab-view { display: none; animation: fadeIn 0.28s var(--ease); }
-    .tab-view.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .week-nav {
+    /* Week Navigation & Day Strip */
+    .week-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       gap: 8px;
     }
-    .week-label {
+    .week-title {
       font-size: 13px;
       font-weight: 600;
-      color: var(--muted);
-    }
-    .schedule-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .schedule-tools .icon-btn {
-      flex: 1;
-      justify-content: center;
-      height: 36px;
-      font-size: 12px;
+      color: var(--text-2);
+      letter-spacing: -0.01em;
     }
     .day-strip {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 6px;
       margin-bottom: 14px;
+      padding: 5px;
+      border-radius: 20px;
+      background: rgba(16, 18, 24, 0.65);
+      border: 1px solid var(--border);
+      box-shadow: var(--specular);
     }
     .day-pill {
-      padding: 9px 4px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--glass);
+      position: relative;
+      padding: 9px 2px;
+      border-radius: 15px;
+      border: 1px solid transparent;
       text-align: center;
       cursor: pointer;
-      transition: all 0.2s var(--ease);
+      transition: transform 0.24s var(--spring), background 0.24s var(--ease-out), border-color 0.24s;
     }
-    .day-pill .dow { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .day-pill .dom { font-size: 15px; font-weight: 700; margin-top: 2px; }
-    .day-pill.today { border-color: rgba(124, 156, 255, 0.45); }
-    .day-pill.active {
-      background: linear-gradient(135deg, rgba(124,156,255,0.28), rgba(168,124,255,0.28));
-      border-color: rgba(124, 156, 255, 0.7);
-      transform: translateY(-1px);
+    .day-pill:active { transform: scale(0.92); }
+    .day-pill .dow {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 0.2s;
     }
-
-    .card {
-      padding: 15px 16px;
-      margin-bottom: 11px;
-      transition: transform 0.2s var(--ease);
-    }
-    .lesson-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .lesson-num {
-      width: 26px; height: 26px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      display: grid; place-items: center;
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      flex-shrink: 0;
-    }
-    .lesson-meta { flex: 1; min-width: 0; }
-    .lesson-title {
+    .day-pill .dom {
       font-size: 15px;
       font-weight: 700;
-      line-height: 1.25;
-      margin: 0;
+      margin-top: 2px;
+      transition: color 0.2s;
     }
-    .lesson-sub {
+    .day-pill.today::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .day-pill.active {
+      background: rgba(var(--accent-rgb), 0.18);
+      border-color: rgba(var(--accent-rgb), 0.42);
+      box-shadow: var(--specular);
+    }
+    .day-pill.active .dow,
+    .day-pill.active .dom {
+      color: var(--text);
+    }
+
+    /* Lesson Cards */
+    .card {
+      border-radius: var(--r-lg);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s var(--spring), border-color 0.2s;
+    }
+    .card-interactive {
+      cursor: pointer;
+    }
+    .card-interactive:active {
+      transform: scale(0.975);
+    }
+    .card.is-live {
+      border-color: rgba(var(--accent-rgb), 0.42);
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.08) 0%, var(--surface) 100%);
+    }
+    .live-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--accent);
+      border-radius: 0 2px 2px 0;
+      transition: width 1s linear;
+    }
+    .live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .lesson-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .lesson-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
       font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .lesson-meta { flex: 1; min-width: 0; }
+    .lesson-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    .lesson-time {
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--muted);
       margin-top: 3px;
     }
@@ -328,43 +459,47 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 9px;
-      border-radius: 10px;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
       border: 1px solid transparent;
     }
     .badge-control {
-      margin-top: 9px;
-      background: rgba(255, 95, 109, 0.14);
-      border-color: rgba(255, 95, 109, 0.35);
-      color: #ff8a94;
+      background: rgba(255, 94, 108, 0.13);
+      border-color: rgba(255, 94, 108, 0.3);
+      color: #ff8792;
     }
     .badge-miss {
-      margin-top: 9px;
-      background: rgba(255, 184, 77, 0.14);
-      border-color: rgba(255, 184, 77, 0.35);
+      background: rgba(245, 180, 76, 0.13);
+      border-color: rgba(245, 180, 76, 0.3);
       color: var(--amber);
     }
-    .lesson-block {
+    .lesson-section {
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.055);
       font-size: 13px;
-      line-height: 1.45;
-      color: #d6dcec;
+      line-height: 1.48;
+      color: #d7deec;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .lesson-block-label {
+    .section-kicker {
       font-size: 10px;
       font-weight: 700;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--muted);
       margin-bottom: 3px;
     }
@@ -372,27 +507,29 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 9px;
     }
     .attach-chip {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--accent);
       text-decoration: none;
       padding: 5px 10px;
       border-radius: 10px;
-      background: rgba(124, 156, 255, 0.12);
-      border: 1px solid rgba(124, 156, 255, 0.25);
+      background: rgba(var(--accent-rgb), 0.11);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      transition: transform 0.2s var(--spring);
     }
+    .attach-chip:active { transform: scale(0.95); }
 
+    /* Mark Chips */
     .mark-chip {
-      position: relative;
-      min-width: 30px;
-      height: 30px;
+      min-width: 31px;
+      height: 31px;
       padding: 0 8px;
       border-radius: 10px;
       display: inline-flex;
@@ -400,35 +537,118 @@
       justify-content: center;
       font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 0.15s var(--ease);
+      user-select: none;
+      transition: transform 0.2s var(--spring);
     }
-    .mark-chip:active { transform: scale(0.92); }
-    .mark-chip sub { font-size: 9px; margin-left: 2px; opacity: 0.85; }
-    .m5 { background: rgba(61, 220, 151, 0.15); border-color: rgba(61, 220, 151, 0.35); color: var(--green); }
-    .m4 { background: rgba(88, 166, 255, 0.15); border-color: rgba(88, 166, 255, 0.35); color: var(--blue); }
-    .m3 { background: rgba(255, 184, 77, 0.15); border-color: rgba(255, 184, 77, 0.35); color: var(--amber); }
-    .m2 { background: rgba(255, 95, 109, 0.16); border-color: rgba(255, 95, 109, 0.38); color: var(--red); }
-    .m0 { background: rgba(255, 255, 255, 0.08); border-color: var(--border); color: var(--muted); }
-    .m-sim { border-style: dashed; }
+    .mark-chip:active { transform: scale(0.9); }
+    .mark-chip sub { font-size: 9px; margin-left: 2px; opacity: 0.85; font-weight: 600; }
+    .m5 { background: rgba(56, 217, 150, 0.13); border-color: rgba(56, 217, 150, 0.3); color: var(--green); }
+    .m4 { background: rgba(99, 164, 255, 0.13); border-color: rgba(99, 164, 255, 0.3); color: var(--blue); }
+    .m3 { background: rgba(245, 180, 76, 0.13); border-color: rgba(245, 180, 76, 0.3); color: var(--amber); }
+    .m2 { background: rgba(255, 94, 108, 0.14); border-color: rgba(255, 94, 108, 0.32); color: var(--red); }
+    .m0 { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--muted); }
+    .m-sim { border-style: dashed; cursor: pointer; }
+    .m-new { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.55); }
 
-    .summary-card {
-      padding: 18px;
-      margin-bottom: 14px;
+    /* Segmented Control with sliding liquid thumb */
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 2), 1fr);
+      padding: 4px;
+      border-radius: 16px;
+      background: rgba(15, 17, 22, 0.8);
+      border: 1px solid var(--border);
+      box-shadow: var(--specular);
+      margin-bottom: 12px;
+    }
+    .segmented-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / var(--cols, 2));
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: var(--specular);
+      transform: translateX(calc(var(--idx, 0) * 100%));
+      transition: transform 0.36s var(--spring);
+      pointer-events: none;
+    }
+    .segmented button {
+      position: relative;
+      z-index: 1;
+      height: 34px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.24s;
+    }
+    .segmented button.active { color: var(--text); }
+
+    /* Marks Hero Card */
+    .gpa-hero {
+      border-radius: var(--r-lg);
+      padding: 18px 20px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
-    .summary-big {
-      font-size: 34px;
+    .gpa-big {
+      font-size: 38px;
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.04em;
       line-height: 1;
+      transition: color 0.3s;
     }
-    .summary-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .gpa-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 6px;
+    }
+    .gpa-ring {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+    .gpa-ring svg {
+      width: 64px;
+      height: 64px;
+      transform: rotate(-90deg);
+    }
+    .gpa-ring circle {
+      fill: none;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+    }
+    .gpa-ring .track { stroke: rgba(255, 255, 255, 0.08); }
+    .gpa-ring .fill {
+      stroke: var(--accent);
+      stroke-dasharray: 163.36;
+      stroke-dashoffset: 163.36;
+      transition: stroke-dashoffset 0.85s var(--spring-soft), stroke 0.3s;
+    }
+    .gpa-ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
 
+    /* Period Pills */
     .pills-row {
       display: flex;
       gap: 7px;
@@ -441,24 +661,24 @@
     .pill {
       flex-shrink: 0;
       padding: 8px 14px;
-      border-radius: 14px;
+      border-radius: 99px;
       border: 1px solid var(--border);
-      background: var(--glass);
+      background: var(--surface);
       color: var(--muted);
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s var(--ease);
+      transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s, color 0.2s;
     }
+    .pill:active { transform: scale(0.93); }
     .pill.active {
       color: var(--text);
-      background: rgba(124, 156, 255, 0.22);
-      border-color: rgba(124, 156, 255, 0.55);
+      background: rgba(var(--accent-rgb), 0.18);
+      border-color: rgba(var(--accent-rgb), 0.45);
     }
 
-    .subj-card { cursor: pointer; }
-    .subj-card:active { transform: scale(0.985); }
+    /* Subject Card */
     .subj-top {
       display: flex;
       align-items: center;
@@ -466,121 +686,241 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    .subj-name { font-size: 15px; font-weight: 700; }
-    .subj-avg-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .subj-avg { font-size: 18px; font-weight: 800; }
-    .subj-final {
+    .subj-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .subj-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .subj-avg {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .subj-proj {
       padding: 3px 8px;
       border-radius: 8px;
       font-size: 11px;
       font-weight: 700;
     }
-    .marks-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .marks-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
-    .setting-row {
+    /* Marks Feed */
+    .feed-date {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+    }
+    .feed-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 13px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       gap: 12px;
+      padding: 13px 15px;
+      border-radius: 18px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring);
     }
-    .setting-row:last-child { border-bottom: none; }
-    .setting-title { font-size: 14px; font-weight: 600; }
-    .setting-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .feed-row:active { transform: scale(0.975); }
 
-    .input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
+    /* Google Pixel Settings Style Groups (Profile) */
+    .pixel-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin: 16px 6px 8px;
+    }
+    .pixel-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pixel-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border);
-      background: rgba(8, 10, 16, 0.65);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
-      outline: none;
-      margin-bottom: 10px;
+      box-shadow: var(--specular);
+      border-radius: 8px;
+      transition: background 0.2s, transform 0.2s var(--spring);
     }
-    .input:focus { border-color: var(--accent); }
+    .pixel-tile:first-child { border-top-left-radius: 22px; border-top-right-radius: 22px; }
+    .pixel-tile:last-child { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
+    .pixel-tile.clickable { cursor: pointer; }
+    .pixel-tile.clickable:active { transform: scale(0.98); background: var(--surface-hi); }
+    .pixel-title { font-size: 14px; font-weight: 600; }
+    .pixel-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .dock {
+    /* Accent Swatches */
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.24s var(--spring), border-color 0.2s;
+    }
+    .swatch:active { transform: scale(0.86); }
+    .swatch.active {
+      transform: scale(1.12);
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Floating 3-Tab Liquid Glass Bottom Dock */
+    .dock-wrap {
       position: fixed;
       left: 50%;
       bottom: calc(env(safe-area-inset-bottom, 12px) + 12px);
       transform: translateX(-50%);
-      z-index: 40;
-      width: min(calc(100% - 28px), 440px);
+      z-index: 50;
+      width: min(calc(100% - 36px), 340px);
+    }
+    .dock {
+      position: relative;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 6px;
-      border-radius: 24px;
-      background: rgba(18, 21, 31, 0.78);
-      backdrop-filter: blur(28px) saturate(160%);
-      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border-radius: 28px;
+      background: rgba(15, 17, 23, 0.78);
+      backdrop-filter: blur(32px) saturate(170%);
+      -webkit-backdrop-filter: blur(32px) saturate(170%);
       border: 1px solid var(--border-hi);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), var(--specular);
+    }
+    .dock-indicator {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 3);
+      border-radius: 22px;
+      background: rgba(var(--accent-rgb), 0.17);
+      border: 1px solid rgba(var(--accent-rgb), 0.34);
+      box-shadow: var(--specular);
+      transform: translateX(calc(var(--idx, 0) * 100%));
+      transition: transform 0.42s var(--spring);
+      pointer-events: none;
     }
     .dock-btn {
+      position: relative;
+      z-index: 1;
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      padding: 9px 4px;
-      border-radius: 18px;
+      padding: 8px 4px;
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s var(--ease);
+      transition: color 0.25s, transform 0.2s var(--spring);
     }
-    .dock-btn svg { width: 20px; height: 20px; stroke-width: 2; }
-    .dock-btn.active {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.09);
+    .dock-btn:active { transform: scale(0.92); }
+    .dock-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke-width: 1.9;
+      transition: transform 0.35s var(--spring);
+    }
+    .dock-btn.active { color: var(--text); }
+    .dock-btn.active svg {
+      color: var(--accent);
+      transform: translateY(-1px) scale(1.06);
     }
 
+    /* Animated Draggable Bottom Sheet */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 80;
       background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
       align-items: flex-end;
       justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s var(--ease-out), visibility 0.3s;
     }
-    .sheet-backdrop.open { display: flex; }
+    .sheet-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
     .sheet {
       width: 100%;
-      max-width: 560px;
+      max-width: 540px;
       max-height: 86vh;
       overflow-y: auto;
-      padding: 16px 18px calc(env(safe-area-inset-bottom, 16px) + 20px);
-      border-radius: 26px 26px 0 0;
-      background: rgba(16, 19, 28, 0.94);
+      overscroll-behavior: contain;
+      padding: 12px 18px calc(env(safe-area-inset-bottom, 16px) + 22px);
+      border-radius: 28px 28px 0 0;
+      background: rgba(15, 17, 23, 0.94);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
       border: 1px solid var(--border-hi);
       border-bottom: none;
-      animation: slideUp 0.28s var(--ease);
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.6), var(--specular);
+      transform: translateY(100%);
+      transition: transform 0.42s var(--spring-soft);
+      will-change: transform;
     }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+    .sheet.dragging {
+      transition: none !important;
+    }
+    .sheet-handle-zone {
+      padding: 4px 0 14px;
+      cursor: grab;
     }
     .sheet-handle {
-      width: 40px; height: 4px;
+      width: 38px;
+      height: 4px;
       border-radius: 99px;
-      background: rgba(255, 255, 255, 0.22);
-      margin: 0 auto 14px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: 0 auto;
     }
 
+    /* Calculator & Attendance insides */
     .calc-box {
       padding: 14px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--border);
       margin-top: 12px;
     }
@@ -594,74 +934,140 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 12px 0;
+      margin: 14px 0;
     }
     .att-stat {
-      padding: 10px 8px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
+      padding: 12px 8px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--border);
       text-align: center;
     }
-    .att-stat-val {
-      font-size: 18px;
+    .att-stat-val { font-size: 20px; font-weight: 800; }
+    .att-stat-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    /* Login View */
+    .video-wrap {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+    }
+    .video-wrap video {
+      width: 100%;
+      max-height: 420px;
+      border-radius: 14px;
+      display: block;
+      background: #000;
+    }
+    .step-card {
+      padding: 15px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
       font-weight: 800;
+      flex-shrink: 0;
     }
-    .att-stat-lbl {
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-top: 2px;
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(6, 7, 10, 0.8);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 9px;
+      transition: border-color 0.2s;
     }
+    .input:focus { border-color: var(--accent); }
+
+    /* Skeleton Shimmer Loader */
+    .skeleton {
+      height: 92px;
+      border-radius: var(--r-lg);
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .empty {
       text-align: center;
       padding: 36px 20px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
     }
     .footer-sign {
       text-align: center;
-      font-size: 11px;
-      color: rgba(139, 148, 169, 0.55);
-      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 22px;
       font-weight: 600;
+      letter-spacing: -0.01em;
     }
-    .loader {
-      width: 24px; height: 24px;
-      border: 2.5px solid rgba(255, 255, 255, 0.14);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin: 24px auto;
+    .footer-sign a {
+      color: var(--accent);
+      text-decoration: none;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div class="ambient"></div>
+  <div class="top-glow"></div>
   <div id="toast" class="toast"></div>
 
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-dot">P</div>
+        <div class="brand-mark">P</div>
         <div>
-          <h1>Prism</h1>
-          <span id="subStatus">Моя школа • Веб</span>
+          <h1 class="brand-title">Prism</h1>
+          <div id="subStatus" class="brand-sub">Моя школа</div>
         </div>
       </div>
-      <button id="refreshBtn" class="icon-btn" onclick="refreshCurrent()">↻ Обновить</button>
+      <button id="refreshBtn" class="btn btn-icon" onclick="refreshCurrent()" aria-label="Обновить">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+      </button>
     </header>
 
     <!-- LOGIN SCREEN -->
     <section id="loginView" class="glass card" style="display:none; padding:18px;">
-      <h2 style="margin:0 0 6px; font-size:20px;">Быстрый вход в Prism</h2>
-      <p style="margin:0 0 14px; font-size:12px; color:var(--muted); line-height:1.45;">
-        Пароль от Госуслуг сюда вводить не нужно — сессия хранится только на твоём телефоне.
+      <h2 style="margin:0 0 6px; font-size:20px; letter-spacing:-0.02em;">Вход в Prism</h2>
+      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted); line-height:1.5;">
+        Пароль от Госуслуг сюда вводить не нужно — сессия хранится только на твоём устройстве.
       </p>
 
       <div id="videoCard" class="video-wrap">
-        <div class="video-caption">▶ Видео-инструкция (25 сек)</div>
+        <div style="font-size:12px; font-weight:600; color:var(--muted); margin:0 0 8px 2px;">▶ Видео-инструкция (25 сек)</div>
         <video
           src="guide.mp4"
           controls
@@ -674,157 +1080,199 @@
       <div class="step-card">
         <div class="step-head">
           <div class="step-num">1</div>
-          <div class="step-title">Установи Команду один раз</div>
+          <div style="font-size:14px; font-weight:700;">Установи Команду один раз</div>
         </div>
-        <p class="step-text">
+        <p style="font-size:12px; color:var(--muted); line-height:1.45; margin:0 0 10px;">
           Добавь Команду и включи в iPhone:<br>
-          <b>Настройки → Команды → Дополнения → Разрешить запуск скриптов</b>.
+          <b style="color:var(--text-2);">Настройки → Команды → Дополнения → Разрешить запуск скриптов</b>.
         </p>
-        <button class="icon-btn full-btn" onclick="openShortcut()">
-          ⬇ Добавить Команду «Войти в Prism»
-        </button>
+        <button class="btn btn-full" onclick="openShortcut()">Добавить Команду «Войти в Prism»</button>
       </div>
 
       <div class="step-card">
         <div class="step-head">
           <div class="step-num">2</div>
-          <div class="step-title">Зайди в дневник и нажми «Поделиться»</div>
+          <div style="font-size:14px; font-weight:700;">Зайди в дневник и нажми «Поделиться»</div>
         </div>
-        <p class="step-text">
-          Открой «Мою школу» в Safari, войди через Госуслуги, нажми внизу <b>Поделиться → Войти в Prism</b>.
+        <p style="font-size:12px; color:var(--muted); line-height:1.45; margin:0 0 10px;">
+          Открой «Мою школу» в Safari, войди через Госуслуги, нажми внизу <b style="color:var(--text-2);">Поделиться → Войти в Prism</b>.
         </p>
-        <a class="icon-btn full-btn" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">
-          🌐 Открыть dnevnik.edurb.ru
-        </a>
+        <a class="btn btn-full" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">Открыть dnevnik.edurb.ru</a>
       </div>
 
       <div class="step-card" style="margin-bottom:14px;">
         <div class="step-head">
           <div class="step-num">3</div>
-          <div class="step-title">Готово! Если открыл с иконки на экране</div>
+          <div style="font-size:14px; font-weight:700;">Если закрепил иконку на экране</div>
         </div>
-        <p class="step-text">
-          В Safari вход сработает сам. Если закрепил Prism на рабочем столе — нажми кнопку ниже.
+        <p style="font-size:12px; color:var(--muted); line-height:1.45; margin:0 0 10px;">
+          В Safari вход сработает сам. Если открыл Prism с рабочего стола — нажми кнопку ниже.
         </p>
-        <button class="icon-btn primary full-btn" onclick="pasteLoginFromClipboard()">
-          ⚡ Войти из буфера обмена
-        </button>
+        <button class="btn btn-accent btn-full" onclick="pasteLoginFromClipboard()">Войти из буфера обмена</button>
       </div>
 
       <details style="font-size:12px; color:var(--muted);">
-        <summary style="cursor:pointer; font-weight:600; color:var(--muted); padding:4px 0;">
-          Для теста на ПК: ввести токен вручную
-        </summary>
+        <summary style="cursor:pointer; font-weight:600; padding:4px 0;">Для теста на ПК: ввести токен вручную</summary>
         <div style="margin-top:10px;">
           <input id="manualToken" class="input" placeholder="aupd_token" />
           <input id="manualId" class="input" placeholder="active_student (числовой ID)" inputmode="numeric" />
-          <button class="icon-btn full-btn" onclick="manualLogin()">Сохранить и войти</button>
+          <button class="btn btn-full" onclick="manualLogin()">Сохранить и войти</button>
         </div>
       </details>
+
+      <div class="footer-sign">
+        by Immortal • Telegram <a href="https://t.me/krevlo" target="_blank" rel="noopener">@krevlo</a>
+      </div>
     </section>
 
-    <!-- TAB 1: SCHEDULE -->
+    <!-- TAB 1: УРОКИ (Schedule + Radar & Attendance sheets like Android) -->
     <section id="tab-schedule" class="tab-view">
-      <div class="week-nav">
-        <button class="icon-btn" onclick="shiftWeek(-7)">←</button>
-        <span id="weekLabel" class="week-label">Неделя</span>
-        <button class="icon-btn" onclick="shiftWeek(7)">→</button>
-      </div>
-      <div class="schedule-tools">
-        <button class="icon-btn" onclick="goToday()">Сегодня</button>
-        <button class="icon-btn" onclick="openAttendanceSheet()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-          </svg>
-          Посещаемость
+      <div class="quick-row">
+        <button class="quick-pill" onclick="openRadarSheet()">
+          <span class="quick-pill-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-4"/></svg>
+            Радар
+          </span>
+          <span id="radarBadge" class="quick-count">0</span>
+        </button>
+        <button class="quick-pill" onclick="openAttendanceSheet()">
+          <span class="quick-pill-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Посещаемость
+          </span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
+
+      <div class="week-bar">
+        <button class="btn btn-icon" onclick="shiftWeek(-7)" aria-label="Прошлая неделя">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="weekLabel" class="week-title">Неделя</span>
+          <button id="todayBtn" class="btn" style="height:28px; padding:0 10px; font-size:11px; border-radius:99px;" onclick="goToday()">Сегодня</button>
+        </div>
+        <button class="btn btn-icon" onclick="shiftWeek(7)" aria-label="Следующая неделя">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
       <div id="dayStrip" class="day-strip"></div>
       <div id="scheduleList"></div>
     </section>
 
-    <!-- TAB 2: MARKS -->
+    <!-- TAB 2: ОЦЕНКИ (Предметы + Лента) -->
     <section id="tab-marks" class="tab-view">
-      <div id="marksSummary" class="glass summary-card">
+      <div class="glass gpa-hero">
         <div>
-          <div style="font-size:12px; color:var(--muted); font-weight:600;">Общий средний балл</div>
-          <div id="overallGpa" class="summary-big">—</div>
-          <div id="overallCount" class="summary-sub">Загрузка...</div>
+          <div style="font-size:11.5px; font-weight:600; color:var(--muted);">Средний балл</div>
+          <div id="overallGpa" class="gpa-big">—</div>
+          <div id="overallCount" class="gpa-meta">Загрузка...</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px; color:var(--muted); font-weight:600;">Порог «5»</div>
-          <div id="targetBadge" style="font-size:18px; font-weight:800; color:var(--green); margin-top:4px;">4.50</div>
+        <div class="gpa-ring">
+          <svg viewBox="0 0 60 60">
+            <circle class="track" cx="30" cy="30" r="26"></circle>
+            <circle id="gpaRingFill" class="fill" cx="30" cy="30" r="26"></circle>
+          </svg>
+          <div id="gpaRingText" class="gpa-ring-label">—</div>
         </div>
       </div>
+
+      <div id="marksModeSeg" class="segmented" style="--cols:2; --idx:0;">
+        <div class="segmented-thumb"></div>
+        <button class="active" onclick="setMarksMode('subjects')">Предметы</button>
+        <button onclick="setMarksMode('feed')">Лента</button>
+      </div>
+
       <div id="periodPills" class="pills-row"></div>
-      <div id="subjectsList"></div>
+      <div id="marksContent"></div>
     </section>
 
-    <!-- TAB 3: RADAR -->
-    <section id="tab-radar" class="tab-view">
-      <div class="glass card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <div>
-          <div style="font-size:15px; font-weight:700;">Радар контрольных</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">Сканирует расписание на 14 дней вперёд</div>
-        </div>
-        <button id="scanRadarBtn" class="icon-btn primary" onclick="scanRadar()">Сканировать</button>
-      </div>
-      <div id="radarList"></div>
-    </section>
-
-    <!-- TAB 4: PROFILE -->
+    <!-- TAB 3: ПРОФИЛЬ (Google Pixel Settings Style) -->
     <section id="tab-profile" class="tab-view">
-      <div class="glass card">
-        <div class="setting-row">
+      <div class="pixel-section-title">Внешний вид и расчёты</div>
+      <div class="pixel-group">
+        <div class="pixel-tile">
           <div>
-            <div class="setting-title">ID ученика</div>
-            <div id="profStudentId" class="setting-desc">—</div>
+            <div class="pixel-title">Акцентный цвет</div>
+            <div class="pixel-desc">Подсветка кнопок и навигации</div>
           </div>
-          <button class="icon-btn" onclick="copyShareKey()">Скопировать ключ</button>
+          <div id="accentSwatches" class="swatches"></div>
         </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-title">Порог пятёрки</div>
-            <div class="setting-desc">Используется для прогноза и калькулятора</div>
+
+        <div class="pixel-tile" style="flex-direction:column; align-items:stretch; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div class="pixel-title">Порог пятёрки</div>
+              <div class="pixel-desc">Для прогноза итога и калькулятора</div>
+            </div>
+            <span id="targetValueLabel" style="font-size:14px; font-weight:800; color:var(--accent);">4.50</span>
           </div>
-          <div style="display:flex; gap:5px;" id="targetSelector"></div>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-title">Сессия</div>
-            <div class="setting-desc">Выйти и очистить сохранённые данные</div>
+          <div id="targetSeg" class="segmented" style="--cols:3; --idx:0; margin-bottom:0;">
+            <div class="segmented-thumb"></div>
+            <button onclick="setTarget(4.50)">4.50</button>
+            <button onclick="setTarget(4.60)">4.60</button>
+            <button onclick="setTarget(4.65)">4.65</button>
           </div>
-          <button class="icon-btn danger" onclick="logout()">Выйти</button>
         </div>
       </div>
-      <div class="footer-sign">Prism Web • by Immortal</div>
+
+      <div class="pixel-section-title">Аккаунт и данные</div>
+      <div class="pixel-group">
+        <div class="pixel-tile clickable" onclick="copyShareKey()">
+          <div>
+            <div class="pixel-title">ID ученика</div>
+            <div id="profStudentId" class="pixel-desc">—</div>
+          </div>
+          <span class="btn btn-soft" style="height:32px; padding:0 12px; font-size:11.5px;">Копировать ключ</span>
+        </div>
+
+        <div class="pixel-tile clickable" onclick="clearCache()">
+          <div>
+            <div class="pixel-title">Очистить локальный кэш</div>
+            <div class="pixel-desc">Перезагрузить уроки и оценки заново</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+
+        <div class="pixel-tile clickable" onclick="logout()">
+          <div>
+            <div class="pixel-title" style="color:var(--red);">Выйти из аккаунта</div>
+            <div class="pixel-desc">Удалить сессию с этого устройства</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </div>
+      </div>
+
+      <div class="footer-sign">
+        by Immortal • Telegram <a href="https://t.me/krevlo" target="_blank" rel="noopener">@krevlo</a>
+      </div>
     </section>
   </div>
 
-  <!-- BOTTOM DOCK -->
-  <nav id="dock" class="dock" style="display:none;">
-    <button class="dock-btn active" data-tab="schedule" onclick="switchTab('schedule')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Уроки
-    </button>
-    <button class="dock-btn" data-tab="marks" onclick="switchTab('marks')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l3-4 4 3 4-7"/></svg>
-      Оценки
-    </button>
-    <button class="dock-btn" data-tab="radar" onclick="switchTab('radar')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-4"/></svg>
-      Радар
-    </button>
-    <button class="dock-btn" data-tab="profile" onclick="switchTab('profile')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-      Профиль
-    </button>
-  </nav>
+  <!-- FLOATING 3-TAB DOCK -->
+  <div id="dockWrap" class="dock-wrap" style="display:none;">
+    <nav id="dock" class="dock" style="--idx:0;">
+      <div class="dock-indicator"></div>
+      <button class="dock-btn active" data-tab="schedule" onclick="switchTab('schedule')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Уроки
+      </button>
+      <button class="dock-btn" data-tab="marks" onclick="switchTab('marks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15l3.5-4.5 3.5 3L18.5 7"/></svg>
+        Оценки
+      </button>
+      <button class="dock-btn" data-tab="profile" onclick="switchTab('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        Профиль
+      </button>
+    </nav>
+  </div>
 
-  <!-- MODAL SHEET (Calculator / Attendance) -->
+  <!-- DRAGGABLE BOTTOM SHEET -->
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
+    <div id="sheetBox" class="sheet">
+      <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
       <div id="sheetContent"></div>
     </div>
   </div>
@@ -832,19 +1280,30 @@
   <script>
     const PROXY_URL = 'https://functions.yandexcloud.net/d4ebbgok6gjcgea07u35';
     const API_PREFIX = '/api/family/web/v1';
-    // Вставь сюда iCloud-ссылку на Команду, когда соберёшь её на айфоне
     const SHORTCUT_URL = '';
+
+    const ACCENTS = [
+      { id: 'ice',    hex: '#7da8ff', rgb: '125, 168, 255', fg: '#050608' },
+      { id: 'silver', hex: '#e8edf7', rgb: '232, 237, 247', fg: '#050608' },
+      { id: 'mint',   hex: '#38d996', rgb: '56, 217, 150',  fg: '#050608' },
+      { id: 'amber',  hex: '#f5b44c', rgb: '245, 180, 76',  fg: '#050608' },
+      { id: 'coral',  hex: '#ff6b7a', rgb: '255, 107, 122', fg: '#050608' }
+    ];
 
     const state = {
       token: localStorage.getItem('prism_token') || '',
       studentId: localStorage.getItem('prism_student_id') || '',
       targetFive: parseFloat(localStorage.getItem('prism_target_five') || '4.50'),
+      accentId: localStorage.getItem('prism_accent') || 'ice',
       activeTab: 'schedule',
+      marksMode: 'subjects',
       selectedDate: toIso(new Date()),
       selectedPeriod: null,
       periodsList: [],
       subjects: JSON.parse(localStorage.getItem('prism_cache_subjects') || '[]'),
       scheduleCache: JSON.parse(localStorage.getItem('prism_cache_schedule') || '{}'),
+      knownMarkKeys: new Set(JSON.parse(localStorage.getItem('prism_known_marks') || '[]')),
+      newMarkKeys: new Set(),
       attendance: [],
       attendanceLoaded: false,
       simMarks: [],
@@ -868,38 +1327,44 @@
       ['Практическая', wordRe('практическ[а-яё]+\\s+работ[а-яё]*')]
     ];
 
+    /* ---------- UTILS ---------- */
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
-
     function toIso(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-
     function fromIso(iso) {
       const [y, m, d] = iso.split('-').map(Number);
       return new Date(y, m - 1, d);
     }
-
+    function formatHumanDate(iso) {
+      if (!iso) return '';
+      const today = toIso(new Date());
+      const yest = toIso(new Date(Date.now() - 86400000));
+      if (iso === today) return 'Сегодня';
+      if (iso === yest) return 'Вчера';
+      const [y, m, d] = iso.split('-').map(Number);
+      const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+      return `${d} ${months[(m || 1) - 1] || ''}`;
+    }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
-
-    function openShortcut() {
-      if (!SHORTCUT_URL) {
-        toast('Ссылка на Команду ещё не добавлена');
-        return;
-      }
-      location.href = SHORTCUT_URL;
+    function applyAccent(id) {
+      const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
+      state.accentId = a.id;
+      localStorage.setItem('prism_accent', a.id);
+      const r = document.documentElement.style;
+      r.setProperty('--accent', a.hex);
+      r.setProperty('--accent-rgb', a.rgb);
+      r.setProperty('--accent-fg', a.fg);
+      renderSwatches();
     }
-
     function detectControlHint(topic = '', homework = '', controlForm = '') {
       const combined = [controlForm, topic, homework].filter(s => s && s.trim()).join(' • ');
       if (!combined) return '';
@@ -909,7 +1374,6 @@
       }
       return '';
     }
-
     function markClass(v) {
       const n = parseInt(String(v).trim(), 10);
       if (n === 5) return 'm5';
@@ -918,7 +1382,6 @@
       if (n === 2 || n === 1) return 'm2';
       return 'm0';
     }
-
     function avgColor(avg) {
       if (avg >= state.targetFive) return 'var(--green)';
       if (avg >= 3.5) return 'var(--blue)';
@@ -926,9 +1389,11 @@
       if (avg > 0) return 'var(--red)';
       return 'var(--muted)';
     }
-
     function reasonForCode(code) {
       return ({ 'Б': 'Болезнь', 'У': 'Уважительная причина', 'О': 'Опоздание', 'Н': 'Отсутствие' })[code] || 'Отсутствие';
+    }
+    function markUniqueKey(m, subjName) {
+      return m.id > 0 ? `id_${m.id}` : `${m.date}_${subjName}_${m.value}_${m.weight}`;
     }
 
     async function apiGet(endpoint, query = {}) {
@@ -944,7 +1409,7 @@
         }
       });
       if (resp.status === 401 || resp.status === 403) {
-        const err = new Error('Сессия истекла — обнови вход через Команду iPhone');
+        const err = new Error('Сессия истекла — обнови вход');
         err.authExpired = true;
         throw err;
       }
@@ -953,6 +1418,10 @@
     }
 
     /* ---------- AUTH ---------- */
+    function openShortcut() {
+      if (!SHORTCUT_URL) return toast('Ссылка на Команду ещё не добавлена');
+      location.href = SHORTCUT_URL;
+    }
     function parseHashAuth(hashStr) {
       const raw = (hashStr || '').replace(/^#/, '');
       if (!raw) return false;
@@ -967,34 +1436,30 @@
       if (t && id) {
         saveAuth(t, id);
         history.replaceState(null, '', location.pathname + location.search);
-        toast('Вход выполнен!');
+        toast('Вход выполнен');
         return true;
       }
       return false;
     }
-
     function saveAuth(token, id) {
       state.token = token.trim();
       state.studentId = String(id).trim();
       localStorage.setItem('prism_token', state.token);
       localStorage.setItem('prism_student_id', state.studentId);
     }
-
     async function pasteLoginFromClipboard() {
       try {
         const text = (await navigator.clipboard.readText()).trim();
         const idx = text.indexOf('#');
-        const queryPart = idx >= 0 ? text.slice(idx + 1) : text;
-        if (parseHashAuth(queryPart)) {
+        if (parseHashAuth(idx >= 0 ? text.slice(idx + 1) : text)) {
           initApp();
           return;
         }
-        toast('В буфере нет ключа входа. Запусти Команду в Safari');
+        toast('В буфере нет ключа входа');
       } catch {
-        toast('Разреши вставку или используй ручной вход ниже');
+        toast('Разреши вставку или войди вручную');
       }
     }
-
     function manualLogin() {
       const t = document.getElementById('manualToken').value.trim();
       const id = document.getElementById('manualId').value.trim();
@@ -1002,18 +1467,24 @@
       saveAuth(t, id);
       initApp();
     }
-
     function copyShareKey() {
       const url = `${location.origin}${location.pathname}#token=${encodeURIComponent(state.token)}&id=${encodeURIComponent(state.studentId)}`;
-      navigator.clipboard?.writeText(url).then(() => toast('Ключ скопирован — можно вставить в PWA на рабочем столе'));
+      navigator.clipboard?.writeText(url).then(() => toast('Ключ скопирован в буфер'));
     }
-
-    function logout() {
-      if (!confirm('Выйти из аккаунта Prism?')) return;
-      localStorage.removeItem('prism_token');
-      localStorage.removeItem('prism_student_id');
+    function clearCache() {
       localStorage.removeItem('prism_cache_subjects');
       localStorage.removeItem('prism_cache_schedule');
+      state.subjects = [];
+      state.scheduleCache = {};
+      state.attendance = [];
+      state.attendanceLoaded = false;
+      toast('Кэш очищен — обновляю данные');
+      loadMarks(false);
+      loadSchedule(true);
+    }
+    function logout() {
+      if (!confirm('Выйти из аккаунта Prism?')) return;
+      ['prism_token','prism_student_id','prism_cache_subjects','prism_cache_schedule','prism_known_marks'].forEach(k => localStorage.removeItem(k));
       state.token = ''; state.studentId = '';
       state.subjects = []; state.scheduleCache = {};
       state.attendance = []; state.attendanceLoaded = false;
@@ -1032,12 +1503,9 @@
         const name = (s.subject_name || '').toLowerCase();
         if (name) byName.set(name, s);
         for (const p of (s.periods || [])) {
-          for (const m of (p.marks || [])) {
-            if (m.id > 0) knownIds.add(Number(m.id));
-          }
+          for (const m of (p.marks || [])) if (m.id > 0) knownIds.add(Number(m.id));
         }
       }
-
       for (const raw of extraList) {
         const id = Number(raw.id || 0);
         if (id > 0 && knownIds.has(id)) continue;
@@ -1082,7 +1550,6 @@
         subjectId: Number(item.subject_id || 0),
         subjectName: item.subject_name || 'Без названия',
         average: String(item.average || '0.00'),
-        dynamicTrend: String(item.dynamic || 'NONE'),
         yearMark: item.year_mark ? String(item.year_mark) : null,
         periods: (item.periods || []).map(p => ({
           title: p.title || 'Период',
@@ -1143,13 +1610,36 @@
           });
           merged = mergeExtraMarks(base, extra);
         } catch {}
-        state.subjects = parseSubjects(merged);
+
+        const parsed = parseSubjects(merged);
+        const allKeys = new Set();
+        parsed.forEach(s => s.periods.forEach(p => p.marks.forEach(m => allKeys.add(markUniqueKey(m, s.subjectName)))));
+
+        if (state.knownMarkKeys.size > 0) {
+          const fresh = [...allKeys].filter(k => !state.knownMarkKeys.has(k));
+          if (fresh.length) {
+            fresh.forEach(k => state.newMarkKeys.add(k));
+            toast(`Новые оценки: +${fresh.length}`);
+          }
+        }
+        state.knownMarkKeys = allKeys;
+        localStorage.setItem('prism_known_marks', JSON.stringify([...allKeys]));
+
+        state.subjects = parsed;
         localStorage.setItem('prism_cache_subjects', JSON.stringify(state.subjects));
-        renderMarks();
+        if (state.activeTab === 'marks') renderMarks();
         if (showToast) toast('Оценки обновлены');
       } catch (e) {
         toast(e.message);
       }
+    }
+
+    function setMarksMode(mode) {
+      state.marksMode = mode;
+      const seg = document.getElementById('marksModeSeg');
+      seg.style.setProperty('--idx', mode === 'subjects' ? 0 : 1);
+      seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', (i === 0 && mode === 'subjects') || (i === 1 && mode === 'feed')));
+      renderMarks();
     }
 
     function renderMarks() {
@@ -1166,24 +1656,30 @@
       ).join('');
 
       let totalSum = 0, totalW = 0, totalMarks = 0;
-      const cardsHtml = state.subjects.map((s, idx) => {
+      const feedItems = [];
+
+      const subjectsHtml = state.subjects.map((s, idx) => {
         const { marks, avg, fixed } = getSubjectPeriodData(s, state.selectedPeriod);
         marks.forEach(m => {
           const n = parseInt(m.value, 10);
           if (n >= 1 && n <= 5) { totalSum += n * m.weight; totalW += m.weight; totalMarks++; }
+          feedItems.push({ ...m, subjectName: s.subjectName, subjectIdx: idx, isNew: state.newMarkKeys.has(markUniqueKey(m, s.subjectName)) });
         });
         const avgStr = avg > 0 ? avg.toFixed(2) : '—';
         const proj = fixed || (avg >= state.targetFive ? '5' : avg >= 3.5 ? '4' : avg >= 2.5 ? '3' : avg > 0 ? '2' : '');
         const marksHtml = marks.length
-          ? marks.map(m => `<span class="mark-chip ${markClass(m.value)}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>`).join('')
+          ? marks.map(m => {
+              const isNew = state.newMarkKeys.has(markUniqueKey(m, s.subjectName));
+              return `<span class="mark-chip ${markClass(m.value)} ${isNew ? 'm-new' : ''}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>`;
+            }).join('')
           : `<span style="font-size:12px; color:var(--muted);">Нет оценок</span>`;
 
         return `
-          <div class="glass card subj-card" onclick="openSubjectSheet(${idx})">
+          <div class="glass card card-interactive anim-card" style="--i:${idx}" onclick="openSubjectSheet(${idx})">
             <div class="subj-top">
               <div class="subj-name">${esc(s.subjectName)}</div>
-              <div class="subj-avg-wrap">
-                ${proj ? `<span class="subj-final ${markClass(proj)}">${fixed ? 'Итог ' : '≈ '}${esc(proj)}</span>` : ''}
+              <div class="subj-right">
+                ${proj ? `<span class="subj-proj ${markClass(proj)}">${fixed ? 'Итог ' : '≈ '}${esc(proj)}</span>` : ''}
                 <span class="subj-avg" style="color:${avgColor(avg)}">${avgStr}</span>
               </div>
             </div>
@@ -1196,206 +1692,45 @@
       gpaEl.textContent = overall > 0 ? overall.toFixed(2) : '—';
       gpaEl.style.color = avgColor(overall);
       document.getElementById('overallCount').textContent = `${totalMarks} оценок • ${state.selectedPeriod}`;
-      document.getElementById('targetBadge').textContent = state.targetFive.toFixed(2);
-      document.getElementById('subjectsList').innerHTML = cardsHtml || `<div class="empty">Нет данных об оценках</div>`;
+
+      const pct = overall > 0 ? Math.min(1, overall / 5) : 0;
+      const ring = document.getElementById('gpaRingFill');
+      ring.style.strokeDashoffset = (163.36 * (1 - pct)).toFixed(2);
+      ring.style.stroke = avgColor(overall);
+      document.getElementById('gpaRingText').textContent = overall > 0 ? `${Math.round(pct * 100)}%` : '—';
+
+      if (state.marksMode === 'subjects') {
+        document.getElementById('marksContent').innerHTML = subjectsHtml || '<div class="glass card empty">Нет данных об оценках</div>';
+      } else {
+        feedItems.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id - a.id));
+        if (!feedItems.length) {
+          document.getElementById('marksContent').innerHTML = '<div class="glass card empty">В этом периоде оценок пока нет</div>';
+          return;
+        }
+        let lastDate = '';
+        let html = '';
+        let cIdx = 0;
+        for (const it of feedItems.slice(0, 80)) {
+          if (it.date !== lastDate) {
+            lastDate = it.date;
+            html += `<div class="feed-date">${esc(formatHumanDate(it.date))}</div>`;
+          }
+          html += `
+            <div class="glass feed-row anim-card" style="--i:${Math.min(cIdx++, 14)}" onclick="openSubjectSheet(${it.subjectIdx})">
+              <div style="min-width:0;">
+                <div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(it.subjectName)}</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(it.controlForm || 'Оценка')}${it.comment ? ' • ' + esc(it.comment) : ''}</div>
+              </div>
+              <span class="mark-chip ${markClass(it.value)} ${it.isNew ? 'm-new' : ''}" style="flex-shrink:0;">${esc(it.value)}${it.weight > 1 ? `<sub>×${it.weight}</sub>` : ''}</span>
+            </div>`;
+        }
+        document.getElementById('marksContent').innerHTML = html;
+      }
     }
 
     function selectPeriodByIdx(i) {
       state.selectedPeriod = state.periodsList[i] || 'Все';
       renderMarks();
-    }
-
-    /* ---------- CALCULATOR SHEET ---------- */
-    function openSubjectSheet(idx) {
-      state.activeSubjectIdx = idx;
-      state.simMarks = [];
-      state.simWeight = 1;
-      renderSubjectSheet();
-      document.getElementById('sheetBackdrop').classList.add('open');
-    }
-
-    function renderSubjectSheet() {
-      const s = state.subjects[state.activeSubjectIdx];
-      if (!s) return;
-      const { marks } = getSubjectPeriodData(s, state.selectedPeriod);
-      const combined = [...marks, ...state.simMarks];
-      const newAvg = calcWeighted(combined, 0);
-
-      let needHint = '';
-      if (newAvg > 0 && newAvg < state.targetFive) {
-        let sum = 0, w = 0;
-        combined.forEach(m => { const n = parseInt(m.value, 10); if (n >= 1 && n <= 5) { sum += n * m.weight; w += m.weight; } });
-        let fives = 0;
-        while ((sum + fives * 5) / (w + fives) < state.targetFive && fives < 30) fives++;
-        needHint = fives < 30 ? `До ${state.targetFive.toFixed(2)} нужно ещё ${fives}×«5» (вес 1)` : '';
-      }
-
-      const listHtml = marks.map(m => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px;">
-          <div>
-            <div style="font-size:13px; font-weight:600;">${esc(m.controlForm || 'Оценка')}</div>
-            <div style="font-size:11px; color:var(--muted);">${esc(m.date)}${m.comment ? ' • ' + esc(m.comment) : ''}</div>
-          </div>
-          <span class="mark-chip ${markClass(m.value)}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>
-        </div>`).join('');
-
-      document.getElementById('sheetContent').innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <h3 style="margin:0; font-size:18px;">${esc(s.subjectName)}</h3>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${esc(state.selectedPeriod)}</div>
-          </div>
-          <div style="font-size:26px; font-weight:800; color:${avgColor(newAvg)}">${newAvg > 0 ? newAvg.toFixed(2) : '—'}</div>
-        </div>
-        ${needHint ? `<div style="margin-top:8px; font-size:12px; color:var(--accent); font-weight:600;">${esc(needHint)}</div>` : ''}
-
-        <div class="calc-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:12px; font-weight:700; color:var(--muted);">КАЛЬКУЛЯТОР ОЦЕНОК</span>
-            ${state.simMarks.length ? `<button class="icon-btn" style="height:28px; font-size:11px;" onclick="state.simMarks=[]; renderSubjectSheet()">Сбросить</button>` : ''}
-          </div>
-          <div class="calc-row">
-            ${[1, 2, 3].map(w => `<button class="pill ${state.simWeight===w?'active':''}" onclick="state.simWeight=${w}; renderSubjectSheet()">Вес ×${w}</button>`).join('')}
-          </div>
-          <div class="calc-row">
-            ${[5, 4, 3, 2].map(v => `<button class="mark-chip ${markClass(v)}" style="flex:1; height:38px;" onclick="addSimMark(${v})">+${v}</button>`).join('')}
-          </div>
-          ${state.simMarks.length ? `
-            <div class="marks-wrap" style="margin-top:10px;">
-              ${state.simMarks.map((m, i) => `<span class="mark-chip m-sim ${markClass(m.value)}" onclick="state.simMarks.splice(${i},1); renderSubjectSheet()">${m.value}${m.weight>1?`<sub>×${m.weight}</sub>`:''} ×</span>`).join('')}
-            </div>` : ''}
-        </div>
-
-        <div style="margin-top:14px;">
-          <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Выставленные оценки</div>
-          ${listHtml || '<div class="empty" style="padding:16px;">Оценок пока нет</div>'}
-        </div>`;
-    }
-
-    function addSimMark(v) {
-      state.simMarks.push({ value: String(v), weight: state.simWeight });
-      renderSubjectSheet();
-    }
-
-    /* ---------- ATTENDANCE SHEET (как на Android) ---------- */
-    function openAttendanceSheet() {
-      document.getElementById('sheetBackdrop').classList.add('open');
-      if (state.attendanceLoaded) {
-        renderAttendanceSheet();
-      } else {
-        document.getElementById('sheetContent').innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <div>
-              <h3 style="margin:0; font-size:18px;">Посещаемость</h3>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">За последние 60 дней</div>
-            </div>
-          </div>
-          <div class="loader"></div>`;
-        loadAttendance(false);
-      }
-    }
-
-    function renderAttendanceSheet() {
-      const items = state.attendance;
-      const excused = items.filter(it => it.status === 'Б' || it.status === 'У').length;
-      const unexcused = items.filter(it => it.status === 'Н' || it.status === 'О').length;
-      const visits = items.filter(it => it.status === 'В').length;
-
-      const listHtml = items.length
-        ? items.slice(0, 60).map(it => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px;">
-            <div>
-              <div style="font-size:13px; font-weight:600;">${esc(it.subject)}</div>
-              <div style="font-size:11px; color:var(--muted);">${esc(it.date)} • ${esc(it.reason)}</div>
-            </div>
-            <span class="mark-chip ${it.status === 'В' || it.status === 'У' || it.status === 'Б' ? 'm4' : 'm3'}">${esc(it.status)}</span>
-          </div>`).join('')
-        : '<div class="empty" style="padding:22px 10px;">Пропусков за 60 дней не найдено</div>';
-
-      document.getElementById('sheetContent').innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-          <div>
-            <h3 style="margin:0; font-size:18px;">Посещаемость</h3>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">За последние 60 дней</div>
-          </div>
-          <button class="icon-btn" style="height:34px; font-size:12px;" onclick="loadAttendance(true)">↻ Обновить</button>
-        </div>
-
-        <div class="att-stats">
-          <div class="att-stat">
-            <div class="att-stat-val" style="color:var(--amber)">${unexcused}</div>
-            <div class="att-stat-lbl">Пропуски / оп.</div>
-          </div>
-          <div class="att-stat">
-            <div class="att-stat-val" style="color:var(--blue)">${excused}</div>
-            <div class="att-stat-lbl">Уваж. / болезнь</div>
-          </div>
-          <div class="att-stat">
-            <div class="att-stat-val" style="color:var(--green)">${visits || items.length}</div>
-            <div class="att-stat-lbl">${visits ? 'Визиты' : 'Всего записей'}</div>
-          </div>
-        </div>
-
-        <div>${listHtml}</div>`;
-    }
-
-    async function loadAttendance(showToast = false) {
-      if (showToast) {
-        document.getElementById('sheetContent').innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <h3 style="margin:0; font-size:18px;">Посещаемость</h3>
-          </div>
-          <div class="loader"></div>`;
-      }
-      const now = new Date();
-      const from = new Date(now.getTime() - 60 * 86400000);
-      const q = { student_id: state.studentId, from: toIso(from), to: toIso(now) };
-      const items = [];
-      const seen = new Set();
-
-      const pushItem = (it) => {
-        const key = `${it.date}|${it.subject.toLowerCase()}|${it.status}|${it.reason}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        items.push(it);
-      };
-
-      try {
-        const abs = await apiGet('absences', q);
-        const list = Array.isArray(abs) ? abs : (abs?.payload || []);
-        for (const r of list) {
-          const reason = String(r.reason || r.reason_name || 'Пропуск');
-          const excused = r.is_excused === true || /болезн|уваж/i.test(reason);
-          pushItem({ date: String(r.date || r.from || '').slice(0, 10), subject: r.subject_name || 'Весь день', reason, status: excused ? 'У' : 'Н' });
-        }
-      } catch {}
-
-      if (!items.length) {
-        try {
-          const vis = await apiGet('visits', q);
-          for (const r of (vis?.payload || [])) {
-            const times = (r.visits || []).map(v => v.in && v.out ? `${v.in} – ${v.out}` : (v.in ? `вход ${v.in}` : `выход ${v.out}`)).filter(Boolean).join(', ');
-            if (times) pushItem({ date: r.date || '', subject: 'Посещение школы', reason: times, status: 'В' });
-          }
-        } catch {}
-      }
-
-      state.subjects.forEach(s => s.periods.forEach(p => p.marks.forEach(m => {
-        const u = m.value.trim().toUpperCase();
-        if (['Н', 'Б', 'У', 'О'].includes(u)) {
-          pushItem({ date: m.date, subject: s.subjectName, reason: m.comment || reasonForCode(u), status: u });
-        }
-      })));
-
-      items.sort((a, b) => b.date.localeCompare(a.date));
-      state.attendance = items;
-      state.attendanceLoaded = true;
-      renderAttendanceSheet();
-      if (showToast) toast('Посещаемость обновлена');
-    }
-
-    function closeSheet() {
-      document.getElementById('sheetBackdrop').classList.remove('open');
     }
 
     /* ---------- SCHEDULE ---------- */
@@ -1423,8 +1758,7 @@
         }
       };
       scan(source.attachments); scan(source.files); scan(source.materials); scan(source.additional_materials);
-      const matches = String(text).match(/https?:\/\/[^\s<>()\[\]"]+/gi) || [];
-      matches.forEach(u => add(u, null));
+      (String(text).match(/https?:\/\/[^\s<>()\[\]"]+/gi) || []).forEach(u => add(u, null));
       return Array.from(byUrl.values());
     }
 
@@ -1524,7 +1858,23 @@
 
       state.scheduleCache[dateIso] = lessons;
       localStorage.setItem('prism_cache_schedule', JSON.stringify(state.scheduleCache));
+      updateRadarBadge();
       return lessons;
+    }
+
+    function getLiveProgress(startTime, endTime) {
+      if (state.selectedDate !== toIso(new Date()) || !startTime || !endTime) return null;
+      const toMin = (s) => {
+        const [h, m] = s.split(':').map(Number);
+        return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
+      };
+      const st = toMin(startTime);
+      const en = toMin(endTime);
+      if (st == null || en == null || en <= st) return null;
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+      if (cur < st || cur > en) return null;
+      return { pct: Math.min(100, Math.max(2, ((cur - st) / (en - st)) * 100)), left: Math.ceil(en - cur) };
     }
 
     function renderWeekStrip() {
@@ -1537,6 +1887,8 @@
       const todayIso = toIso(new Date());
 
       document.getElementById('weekLabel').textContent = `${mon.getDate()} ${months[mon.getMonth()]} – ${sat.getDate()} ${months[sat.getMonth()]}`;
+      document.getElementById('todayBtn').style.display = state.selectedDate === todayIso ? 'none' : 'inline-flex';
+
       let html = '';
       for (let i = 0; i < 6; i++) {
         const d = new Date(mon); d.setDate(mon.getDate() + i);
@@ -1550,62 +1902,95 @@
       document.getElementById('dayStrip').innerHTML = html;
     }
 
-    async function loadSchedule(force = false) {
+    async function loadSchedule(force = false, dir = '') {
       renderWeekStrip();
+      const listEl = document.getElementById('scheduleList');
       const cached = state.scheduleCache[state.selectedDate];
-      if (cached) renderScheduleList(cached);
-      else document.getElementById('scheduleList').innerHTML = '<div class="loader"></div>';
+      if (cached) renderScheduleList(cached, dir);
+      else listEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
 
       if (!cached || force) {
         try {
           const lessons = await fetchScheduleForDate(state.selectedDate);
-          renderScheduleList(lessons);
+          renderScheduleList(lessons, cached ? '' : dir);
         } catch (e) {
-          if (!cached) document.getElementById('scheduleList').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+          if (!cached) listEl.innerHTML = `<div class="glass card empty">${esc(e.message)}</div>`;
           toast(e.message);
         }
       }
     }
 
-    function renderScheduleList(lessons) {
+    function renderScheduleList(lessons, dir = '') {
+      const listEl = document.getElementById('scheduleList');
+      listEl.classList.remove('slide-next', 'slide-prev');
+      if (dir) {
+        void listEl.offsetWidth;
+        listEl.classList.add(dir === 'next' ? 'slide-next' : 'slide-prev');
+      }
+
       if (!lessons || !lessons.length) {
-        document.getElementById('scheduleList').innerHTML = '<div class="glass empty">На этот день уроков нет</div>';
+        listEl.innerHTML = '<div class="glass card empty anim-card">На этот день уроков нет</div>';
         return;
       }
-      document.getElementById('scheduleList').innerHTML = lessons.map(l => `
-        <div class="glass card">
-          <div class="lesson-head">
-            <div class="lesson-num">${l.number}</div>
-            <div class="lesson-meta">
-              <h3 class="lesson-title">${esc(l.subjectName)}</h3>
-              <div class="lesson-sub">${esc(l.startTime)}${l.endTime ? ' – ' + esc(l.endTime) : ''}${l.room ? ' • каб. ' + esc(l.room) : ''}</div>
+
+      listEl.innerHTML = lessons.map((l, idx) => {
+        const live = getLiveProgress(l.startTime, l.endTime);
+        return `
+          <div class="glass card anim-card ${live ? 'is-live' : ''}" style="--i:${idx}">
+            ${live ? `<div class="live-tag"><span class="live-dot"></span>Идёт сейчас • ещё ${live.left} мин</div>` : ''}
+            <div class="lesson-top">
+              <div class="lesson-num">${l.number}</div>
+              <div class="lesson-meta">
+                <h3 class="lesson-name">${esc(l.subjectName)}</h3>
+                <div class="lesson-time">${esc(l.startTime)}${l.endTime ? ' – ' + esc(l.endTime) : ''}${l.room ? ' • каб. ' + esc(l.room) : ''}</div>
+              </div>
+              <div class="lesson-marks">
+                ${(l.marks || []).map(m => `<span class="mark-chip ${markClass(m)}">${esc(m)}</span>`).join('')}
+              </div>
             </div>
-            <div class="lesson-marks">
-              ${(l.marks || []).map(m => `<span class="mark-chip ${markClass(m)}">${esc(m)}</span>`).join('')}
-            </div>
-          </div>
-          ${l.controlHint ? `<div class="badge badge-control">⚡ ${esc(l.controlHint)}</div>` : ''}
-          ${l.isMissed ? `<div class="badge badge-miss">• ${esc(l.absenceReason)}</div>` : ''}
-          ${l.topic ? `<div class="lesson-block"><div class="lesson-block-label">Тема</div>${esc(l.topic)}</div>` : ''}
-          ${l.homework ? `<div class="lesson-block"><div class="lesson-block-label">Домашнее задание</div>${esc(l.homework)}</div>` : ''}
-          ${(l.attachments && l.attachments.length) ? `
-            <div class="attach-list">
-              ${l.attachments.map(a => `<a class="attach-chip" href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.title)}</a>`).join('')}
-            </div>` : ''}
-        </div>`).join('');
+            ${(l.controlHint || l.isMissed) ? `
+              <div class="badges-row">
+                ${l.controlHint ? `<span class="badge badge-control">⚡ ${esc(l.controlHint)}</span>` : ''}
+                ${l.isMissed ? `<span class="badge badge-miss">• ${esc(l.absenceReason)}</span>` : ''}
+              </div>` : ''}
+            ${l.topic ? `<div class="lesson-section"><div class="section-kicker">Тема</div>${esc(l.topic)}</div>` : ''}
+            ${l.homework ? `<div class="lesson-section"><div class="section-kicker">Домашнее задание</div>${esc(l.homework)}</div>` : ''}
+            ${(l.attachments && l.attachments.length) ? `
+              <div class="attach-list">
+                ${l.attachments.map(a => `<a class="attach-chip" href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.title)}</a>`).join('')}
+              </div>` : ''}
+            ${live ? `<div class="live-progress" style="width:${live.pct.toFixed(1)}%"></div>` : ''}
+          </div>`;
+      }).join('');
     }
 
-    function selectDate(iso) { state.selectedDate = iso; loadSchedule(false); }
+    function selectDate(iso) {
+      const dir = iso > state.selectedDate ? 'next' : (iso < state.selectedDate ? 'prev' : '');
+      state.selectedDate = iso;
+      loadSchedule(false, dir);
+    }
+    function shiftDay(delta) {
+      const d = fromIso(state.selectedDate);
+      d.setDate(d.getDate() + delta);
+      if (d.getDay() === 0) d.setDate(d.getDate() + (delta > 0 ? 1 : -1));
+      state.selectedDate = toIso(d);
+      loadSchedule(false, delta > 0 ? 'next' : 'prev');
+    }
     function shiftWeek(days) {
       const d = fromIso(state.selectedDate);
       d.setDate(d.getDate() + days);
       state.selectedDate = toIso(d);
-      loadSchedule(false);
+      loadSchedule(false, days > 0 ? 'next' : 'prev');
     }
-    function goToday() { state.selectedDate = toIso(new Date()); loadSchedule(true); }
+    function goToday() {
+      const today = toIso(new Date());
+      const dir = today > state.selectedDate ? 'next' : (today < state.selectedDate ? 'prev' : '');
+      state.selectedDate = today;
+      loadSchedule(true, dir);
+    }
 
-    /* ---------- RADAR ---------- */
-    function renderRadar() {
+    /* ---------- RADAR (Bottom Sheet) ---------- */
+    function collectRadarEvents() {
       const minIso = toIso(new Date());
       const events = [];
       const dedup = new Set();
@@ -1621,24 +2006,51 @@
         }
       });
       events.sort((a, b) => a.dayIso.localeCompare(b.dayIso) || a.startTime.localeCompare(b.startTime));
+      return events;
+    }
 
-      document.getElementById('radarList').innerHTML = events.length
+    function updateRadarBadge() {
+      const events = collectRadarEvents();
+      const el = document.getElementById('radarBadge');
+      if (!el) return;
+      el.textContent = events.length;
+      el.classList.toggle('alert', events.length > 0);
+    }
+
+    function openRadarSheet() {
+      renderRadarSheet();
+      openSheet();
+    }
+
+    function renderRadarSheet(scanning = false) {
+      const events = collectRadarEvents();
+      const body = events.length
         ? events.map(e => `
-          <div class="glass card">
+          <div style="padding:13px 14px; border-radius:16px; background:rgba(255,255,255,0.035); border:1px solid var(--border); margin-bottom:9px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <span class="badge badge-control" style="margin:0;">⚡ ${esc(e.hint)}</span>
-              <span style="font-size:12px; color:var(--muted); font-weight:600;">${esc(e.dayIso)} ${esc(e.startTime)}</span>
+              <span class="badge badge-control">⚡ ${esc(e.hint)}</span>
+              <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${esc(formatHumanDate(e.dayIso))} ${esc(e.startTime)}</span>
             </div>
-            <div style="font-size:15px; font-weight:700; margin-top:8px;">${esc(e.subjectName)}</div>
-            ${e.text ? `<div style="font-size:12px; color:var(--muted); margin-top:5px; white-space:pre-wrap;">${esc(e.text)}</div>` : ''}
+            <div style="font-size:14.5px; font-weight:700; margin-top:8px;">${esc(e.subjectName)}</div>
+            ${e.text ? `<div style="font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45; white-space:pre-wrap;">${esc(e.text)}</div>` : ''}
           </div>`).join('')
-        : '<div class="glass empty">Контрольных не найдено. Нажми «Сканировать», чтобы проверить 2 недели вперёд.</div>';
+        : '<div class="empty" style="padding:26px 10px;">Контрольных пока не найдено.<br>Нажми «Сканировать», чтобы проверить 2 недели вперёд.</div>';
+
+      document.getElementById('sheetContent').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0; font-size:18px; letter-spacing:-0.02em;">Радар контрольных</h3>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">Ближайшие 14 дней</div>
+          </div>
+          <button class="btn btn-accent" style="height:34px; font-size:12px;" ${scanning ? 'disabled' : ''} onclick="scanRadar()">
+            ${scanning ? 'Сканирую...' : 'Сканировать'}
+          </button>
+        </div>
+        ${body}`;
     }
 
     async function scanRadar() {
-      const btn = document.getElementById('scanRadarBtn');
-      btn.disabled = true;
-      btn.textContent = 'Сканирую...';
+      renderRadarSheet(true);
       const today = new Date();
       const dates = [];
       for (let i = 0; i < 14; i++) {
@@ -1649,57 +2061,315 @@
         for (let i = 0; i < dates.length; i += 4) {
           await Promise.all(dates.slice(i, i + 4).map(d => fetchScheduleForDate(d).catch(() => null)));
         }
-        renderRadar();
+        updateRadarBadge();
+        renderRadarSheet(false);
         toast('Радар обновлён');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Сканировать';
+      } catch {
+        renderRadarSheet(false);
       }
     }
 
-    /* ---------- PROFILE ---------- */
-    function renderProfile() {
-      document.getElementById('profStudentId').textContent = state.studentId || '—';
-      document.getElementById('targetSelector').innerHTML = [4.50, 4.60, 4.65].map(v =>
-        `<button class="pill ${Math.abs(state.targetFive - v) < 0.001 ? 'active' : ''}" onclick="setTarget(${v})">${v.toFixed(2)}</button>`
-      ).join('');
+    /* ---------- ATTENDANCE (Bottom Sheet) ---------- */
+    function openAttendanceSheet() {
+      openSheet();
+      if (state.attendanceLoaded) {
+        renderAttendanceSheet();
+      } else {
+        document.getElementById('sheetContent').innerHTML = `
+          <h3 style="margin:0 0 12px; font-size:18px;">Посещаемость</h3>
+          <div class="skeleton" style="height:68px;"></div>
+          <div class="skeleton" style="height:56px;"></div>`;
+        loadAttendance(false);
+      }
     }
 
+    function renderAttendanceSheet() {
+      const items = state.attendance;
+      const excused = items.filter(it => it.status === 'Б' || it.status === 'У').length;
+      const unexcused = items.filter(it => it.status === 'Н' || it.status === 'О').length;
+      const visits = items.filter(it => it.status === 'В').length;
+
+      const listHtml = items.length
+        ? items.slice(0, 60).map(it => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.055); gap:10px;">
+            <div style="min-width:0;">
+              <div style="font-size:13.5px; font-weight:600;">${esc(it.subject)}</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(formatHumanDate(it.date))} • ${esc(it.reason)}</div>
+            </div>
+            <span class="mark-chip ${it.status === 'В' || it.status === 'У' || it.status === 'Б' ? 'm4' : 'm3'}">${esc(it.status)}</span>
+          </div>`).join('')
+        : '<div class="empty" style="padding:24px 10px;">Пропусков за 60 дней не найдено</div>';
+
+      document.getElementById('sheetContent').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <h3 style="margin:0; font-size:18px; letter-spacing:-0.02em;">Посещаемость</h3>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">За последние 60 дней</div>
+          </div>
+          <button class="btn" style="height:34px; font-size:12px;" onclick="loadAttendance(true)">Обновить</button>
+        </div>
+        <div class="att-stats">
+          <div class="att-stat">
+            <div class="att-stat-val" style="color:var(--amber)">${unexcused}</div>
+            <div class="att-stat-lbl">Пропуски / оп.</div>
+          </div>
+          <div class="att-stat">
+            <div class="att-stat-val" style="color:var(--blue)">${excused}</div>
+            <div class="att-stat-lbl">Уваж. / болезнь</div>
+          </div>
+          <div class="att-stat">
+            <div class="att-stat-val" style="color:var(--green)">${visits || items.length}</div>
+            <div class="att-stat-lbl">${visits ? 'Визиты' : 'Всего записей'}</div>
+          </div>
+        </div>
+        <div>${listHtml}</div>`;
+    }
+
+    async function loadAttendance(showToast = false) {
+      if (showToast) {
+        document.getElementById('sheetContent').innerHTML = `
+          <h3 style="margin:0 0 12px; font-size:18px;">Посещаемость</h3>
+          <div class="skeleton" style="height:68px;"></div>`;
+      }
+      const now = new Date();
+      const from = new Date(now.getTime() - 60 * 86400000);
+      const q = { student_id: state.studentId, from: toIso(from), to: toIso(now) };
+      const items = [];
+      const seen = new Set();
+      const pushItem = (it) => {
+        const key = `${it.date}|${it.subject.toLowerCase()}|${it.status}|${it.reason}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push(it);
+      };
+
+      try {
+        const abs = await apiGet('absences', q);
+        const list = Array.isArray(abs) ? abs : (abs?.payload || []);
+        for (const r of list) {
+          const reason = String(r.reason || r.reason_name || 'Пропуск');
+          const excused = r.is_excused === true || /болезн|уваж/i.test(reason);
+          pushItem({ date: String(r.date || r.from || '').slice(0, 10), subject: r.subject_name || 'Весь день', reason, status: excused ? 'У' : 'Н' });
+        }
+      } catch {}
+
+      if (!items.length) {
+        try {
+          const vis = await apiGet('visits', q);
+          for (const r of (vis?.payload || [])) {
+            const times = (r.visits || []).map(v => v.in && v.out ? `${v.in} – ${v.out}` : (v.in ? `вход ${v.in}` : `выход ${v.out}`)).filter(Boolean).join(', ');
+            if (times) pushItem({ date: r.date || '', subject: 'Посещение школы', reason: times, status: 'В' });
+          }
+        } catch {}
+      }
+
+      state.subjects.forEach(s => s.periods.forEach(p => p.marks.forEach(m => {
+        const u = m.value.trim().toUpperCase();
+        if (['Н', 'Б', 'У', 'О'].includes(u)) {
+          pushItem({ date: m.date, subject: s.subjectName, reason: m.comment || reasonForCode(u), status: u });
+        }
+      })));
+
+      items.sort((a, b) => b.date.localeCompare(a.date));
+      state.attendance = items;
+      state.attendanceLoaded = true;
+      renderAttendanceSheet();
+      if (showToast) toast('Посещаемость обновлена');
+    }
+
+    /* ---------- CALCULATOR SHEET ---------- */
+    function openSubjectSheet(idx) {
+      state.activeSubjectIdx = idx;
+      state.simMarks = [];
+      state.simWeight = 1;
+      renderSubjectSheet();
+      openSheet();
+    }
+
+    function renderSubjectSheet() {
+      const s = state.subjects[state.activeSubjectIdx];
+      if (!s) return;
+      const { marks } = getSubjectPeriodData(s, state.selectedPeriod);
+      const combined = [...marks, ...state.simMarks];
+      const newAvg = calcWeighted(combined, 0);
+
+      let needHint = '';
+      if (newAvg > 0 && newAvg < state.targetFive) {
+        let sum = 0, w = 0;
+        combined.forEach(m => { const n = parseInt(m.value, 10); if (n >= 1 && n <= 5) { sum += n * m.weight; w += m.weight; } });
+        let fives = 0;
+        while ((sum + fives * 5) / (w + fives) < state.targetFive && fives < 30) fives++;
+        needHint = fives < 30 ? `До ${state.targetFive.toFixed(2)} нужно ещё ${fives}×«5» (вес 1)` : '';
+      }
+
+      const listHtml = marks.map(m => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.055); gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-size:13px; font-weight:600;">${esc(m.controlForm || 'Оценка')}</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(formatHumanDate(m.date))}${m.comment ? ' • ' + esc(m.comment) : ''}</div>
+          </div>
+          <span class="mark-chip ${markClass(m.value)}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>
+        </div>`).join('');
+
+      document.getElementById('sheetContent').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="min-width:0;">
+            <h3 style="margin:0; font-size:18px; letter-spacing:-0.02em;">${esc(s.subjectName)}</h3>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${esc(state.selectedPeriod)}</div>
+          </div>
+          <div style="font-size:28px; font-weight:800; letter-spacing:-0.03em; color:${avgColor(newAvg)}">${newAvg > 0 ? newAvg.toFixed(2) : '—'}</div>
+        </div>
+        ${needHint ? `<div style="margin-top:8px; font-size:12px; color:var(--accent); font-weight:600;">${esc(needHint)}</div>` : ''}
+
+        <div class="calc-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.06em; color:var(--muted);">КАЛЬКУЛЯТОР ОЦЕНОК</span>
+            ${state.simMarks.length ? `<button class="btn" style="height:26px; padding:0 10px; font-size:11px;" onclick="state.simMarks=[]; renderSubjectSheet()">Сбросить</button>` : ''}
+          </div>
+          <div class="calc-row">
+            ${[1, 2, 3].map(w => `<button class="pill ${state.simWeight===w?'active':''}" onclick="state.simWeight=${w}; renderSubjectSheet()">Вес ×${w}</button>`).join('')}
+          </div>
+          <div class="calc-row">
+            ${[5, 4, 3, 2].map(v => `<button class="mark-chip ${markClass(v)}" style="flex:1; height:40px; font-size:14px; cursor:pointer;" onclick="addSimMark(${v})">+${v}</button>`).join('')}
+          </div>
+          ${state.simMarks.length ? `
+            <div class="marks-wrap" style="margin-top:10px;">
+              ${state.simMarks.map((m, i) => `<span class="mark-chip m-sim ${markClass(m.value)}" onclick="state.simMarks.splice(${i},1); renderSubjectSheet()">${m.value}${m.weight>1?`<sub>×${m.weight}</sub>`:''} ×</span>`).join('')}
+            </div>` : ''}
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="section-kicker" style="margin-bottom:6px;">Выставленные оценки</div>
+          ${listHtml || '<div class="empty" style="padding:18px;">Оценок пока нет</div>'}
+        </div>`;
+    }
+
+    function addSimMark(v) {
+      state.simMarks.push({ value: String(v), weight: state.simWeight });
+      renderSubjectSheet();
+    }
+
+    /* ---------- SHEET OPEN / CLOSE / DRAG GESTURE ---------- */
+    function openSheet() {
+      const box = document.getElementById('sheetBox');
+      box.style.transform = '';
+      box.scrollTop = 0;
+      document.getElementById('sheetBackdrop').classList.add('open');
+    }
+    function closeSheet() {
+      const box = document.getElementById('sheetBox');
+      box.style.transform = '';
+      document.getElementById('sheetBackdrop').classList.remove('open');
+    }
+
+    (function initGestures() {
+      // 1. Drag down to dismiss Bottom Sheet
+      const sheet = document.getElementById('sheetBox');
+      let startY = 0, dy = 0, dragging = false;
+
+      sheet.addEventListener('touchstart', (e) => {
+        if (sheet.scrollTop > 0) return;
+        startY = e.touches[0].clientY;
+        dy = 0;
+        dragging = true;
+      }, { passive: true });
+
+      sheet.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        dy = e.touches[0].clientY - startY;
+        if (dy > 0) {
+          sheet.classList.add('dragging');
+          sheet.style.transform = `translateY(${dy}px)`;
+        }
+      }, { passive: true });
+
+      sheet.addEventListener('touchend', () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove('dragging');
+        if (dy > 95) closeSheet();
+        else sheet.style.transform = '';
+      });
+
+      // 2. Horizontal swipe in Schedule to change day
+      const sched = document.getElementById('tab-schedule');
+      let sx = 0, sy = 0;
+      sched.addEventListener('touchstart', (e) => {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+
+      sched.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const vy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(vy) * 1.6) {
+          shiftDay(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    })();
+
+    /* ---------- PROFILE ---------- */
+    function renderSwatches() {
+      const el = document.getElementById('accentSwatches');
+      if (!el) return;
+      el.innerHTML = ACCENTS.map(a =>
+        `<div class="swatch ${a.id === state.accentId ? 'active' : ''}" style="background:${a.hex};" onclick="applyAccent('${a.id}')"></div>`
+      ).join('');
+    }
+    function renderProfile() {
+      document.getElementById('profStudentId').textContent = state.studentId || '—';
+      document.getElementById('targetValueLabel').textContent = state.targetFive.toFixed(2);
+      const vals = [4.50, 4.60, 4.65];
+      const idx = Math.max(0, vals.findIndex(v => Math.abs(v - state.targetFive) < 0.001));
+      const seg = document.getElementById('targetSeg');
+      seg.style.setProperty('--idx', idx);
+      seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === idx));
+      renderSwatches();
+    }
     function setTarget(v) {
       state.targetFive = v;
       localStorage.setItem('prism_target_five', String(v));
       renderProfile();
-      renderMarks();
+      if (state.activeTab === 'marks') renderMarks();
     }
 
     /* ---------- NAVIGATION ---------- */
+    const TAB_ORDER = ['schedule', 'marks', 'profile'];
     function switchTab(tab) {
       state.activeTab = tab;
+      const idx = TAB_ORDER.indexOf(tab);
+      document.getElementById('dock').style.setProperty('--idx', Math.max(0, idx));
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.dock-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
       document.getElementById(`tab-${tab}`).classList.add('active');
       if (tab === 'schedule') loadSchedule(false);
       if (tab === 'marks') renderMarks();
-      if (tab === 'radar') renderRadar();
       if (tab === 'profile') renderProfile();
     }
 
-    function refreshCurrent() {
+    async function refreshCurrent() {
       if (!state.token) return;
-      if (state.activeTab === 'schedule') loadSchedule(true);
-      else if (state.activeTab === 'marks') loadMarks(true);
-      else if (state.activeTab === 'radar') scanRadar();
-      else if (state.activeTab === 'profile') loadMarks(true);
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+      try {
+        if (state.activeTab === 'schedule') await loadSchedule(true);
+        else if (state.activeTab === 'marks') await loadMarks(true);
+        else await loadMarks(true);
+      } finally {
+        setTimeout(() => btn.classList.remove('spinning'), 350);
+      }
     }
 
     function initApp() {
+      applyAccent(state.accentId);
       parseHashAuth(location.hash);
       const authed = Boolean(state.token && state.studentId);
       document.getElementById('loginView').style.display = authed ? 'none' : 'block';
-      document.getElementById('dock').style.display = authed ? 'grid' : 'none';
+      document.getElementById('dockWrap').style.display = authed ? 'block' : 'none';
       document.getElementById('refreshBtn').style.display = authed ? 'inline-flex' : 'none';
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       if (authed) {
+        updateRadarBadge();
         renderProfile();
         switchTab('schedule');
         loadMarks(false);
