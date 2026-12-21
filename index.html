@@ -245,13 +245,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       gap: 8px;
     }
     .week-label {
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
+    }
+    .schedule-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .schedule-tools .icon-btn {
+      flex: 1;
+      justify-content: center;
+      height: 36px;
+      font-size: 12px;
     }
     .day-strip {
       display: grid;
@@ -577,6 +590,29 @@
       flex-wrap: wrap;
       margin-top: 10px;
     }
+    .att-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .att-stat {
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .att-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .att-stat-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
     .empty {
       text-align: center;
       padding: 36px 20px;
@@ -692,10 +728,16 @@
       <div class="week-nav">
         <button class="icon-btn" onclick="shiftWeek(-7)">←</button>
         <span id="weekLabel" class="week-label">Неделя</span>
-        <div style="display:flex; gap:6px;">
-          <button class="icon-btn" onclick="goToday()">Сегодня</button>
-          <button class="icon-btn" onclick="shiftWeek(7)">→</button>
-        </div>
+        <button class="icon-btn" onclick="shiftWeek(7)">→</button>
+      </div>
+      <div class="schedule-tools">
+        <button class="icon-btn" onclick="goToday()">Сегодня</button>
+        <button class="icon-btn" onclick="openAttendanceSheet()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          Посещаемость
+        </button>
       </div>
       <div id="dayStrip" class="day-strip"></div>
       <div id="scheduleList"></div>
@@ -755,14 +797,6 @@
           <button class="icon-btn danger" onclick="logout()">Выйти</button>
         </div>
       </div>
-
-      <div class="glass card">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-          <div style="font-size:15px; font-weight:700;">Посещаемость (60 дней)</div>
-          <button class="icon-btn" onclick="loadAttendance(true)">Обновить</button>
-        </div>
-        <div id="attendanceList"><div class="empty" style="padding:14px;">Нажми «Обновить», чтобы загрузить пропуски</div></div>
-      </div>
       <div class="footer-sign">Prism Web • by Immortal</div>
     </section>
   </div>
@@ -771,7 +805,7 @@
   <nav id="dock" class="dock" style="display:none;">
     <button class="dock-btn active" data-tab="schedule" onclick="switchTab('schedule')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Дневник
+      Уроки
     </button>
     <button class="dock-btn" data-tab="marks" onclick="switchTab('marks')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 15l3-4 4 3 4-7"/></svg>
@@ -787,7 +821,7 @@
     </button>
   </nav>
 
-  <!-- MODAL SHEET (Subject Calculator & Mark Info) -->
+  <!-- MODAL SHEET (Calculator / Attendance) -->
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -812,6 +846,7 @@
       subjects: JSON.parse(localStorage.getItem('prism_cache_subjects') || '[]'),
       scheduleCache: JSON.parse(localStorage.getItem('prism_cache_schedule') || '{}'),
       attendance: [],
+      attendanceLoaded: false,
       simMarks: [],
       simWeight: 1,
       activeSubjectIdx: -1
@@ -901,7 +936,7 @@
       const resp = await fetch(`${PROXY_URL}?${params.toString()}`, {
         headers: {
           'Accept': 'application/json, text/plain, */*',
-          'Authorization': `Bearer ${state.token}`,
+          'X-Prism-Token': state.token,
           'Profile-Id': state.studentId,
           'Profile-Type': 'student',
           'X-Mes-RoleId': '1',
@@ -981,6 +1016,7 @@
       localStorage.removeItem('prism_cache_schedule');
       state.token = ''; state.studentId = '';
       state.subjects = []; state.scheduleCache = {};
+      state.attendance = []; state.attendanceLoaded = false;
       initApp();
     }
 
@@ -1239,6 +1275,123 @@
     function addSimMark(v) {
       state.simMarks.push({ value: String(v), weight: state.simWeight });
       renderSubjectSheet();
+    }
+
+    /* ---------- ATTENDANCE SHEET (как на Android) ---------- */
+    function openAttendanceSheet() {
+      document.getElementById('sheetBackdrop').classList.add('open');
+      if (state.attendanceLoaded) {
+        renderAttendanceSheet();
+      } else {
+        document.getElementById('sheetContent').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <h3 style="margin:0; font-size:18px;">Посещаемость</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">За последние 60 дней</div>
+            </div>
+          </div>
+          <div class="loader"></div>`;
+        loadAttendance(false);
+      }
+    }
+
+    function renderAttendanceSheet() {
+      const items = state.attendance;
+      const excused = items.filter(it => it.status === 'Б' || it.status === 'У').length;
+      const unexcused = items.filter(it => it.status === 'Н' || it.status === 'О').length;
+      const visits = items.filter(it => it.status === 'В').length;
+
+      const listHtml = items.length
+        ? items.slice(0, 60).map(it => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px;">
+            <div>
+              <div style="font-size:13px; font-weight:600;">${esc(it.subject)}</div>
+              <div style="font-size:11px; color:var(--muted);">${esc(it.date)} • ${esc(it.reason)}</div>
+            </div>
+            <span class="mark-chip ${it.status === 'В' || it.status === 'У' || it.status === 'Б' ? 'm4' : 'm3'}">${esc(it.status)}</span>
+          </div>`).join('')
+        : '<div class="empty" style="padding:22px 10px;">Пропусков за 60 дней не найдено</div>';
+
+      document.getElementById('sheetContent').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <h3 style="margin:0; font-size:18px;">Посещаемость</h3>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">За последние 60 дней</div>
+          </div>
+          <button class="icon-btn" style="height:34px; font-size:12px;" onclick="loadAttendance(true)">↻ Обновить</button>
+        </div>
+
+        <div class="att-stats">
+          <div class="att-stat">
+            <div class="att-stat-val" style="color:var(--amber)">${unexcused}</div>
+            <div class="att-stat-lbl">Пропуски / оп.</div>
+          </div>
+          <div class="att-stat">
+            <div class="att-stat-val" style="color:var(--blue)">${excused}</div>
+            <div class="att-stat-lbl">Уваж. / болезнь</div>
+          </div>
+          <div class="att-stat">
+            <div class="att-stat-val" style="color:var(--green)">${visits || items.length}</div>
+            <div class="att-stat-lbl">${visits ? 'Визиты' : 'Всего записей'}</div>
+          </div>
+        </div>
+
+        <div>${listHtml}</div>`;
+    }
+
+    async function loadAttendance(showToast = false) {
+      if (showToast) {
+        document.getElementById('sheetContent').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h3 style="margin:0; font-size:18px;">Посещаемость</h3>
+          </div>
+          <div class="loader"></div>`;
+      }
+      const now = new Date();
+      const from = new Date(now.getTime() - 60 * 86400000);
+      const q = { student_id: state.studentId, from: toIso(from), to: toIso(now) };
+      const items = [];
+      const seen = new Set();
+
+      const pushItem = (it) => {
+        const key = `${it.date}|${it.subject.toLowerCase()}|${it.status}|${it.reason}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        items.push(it);
+      };
+
+      try {
+        const abs = await apiGet('absences', q);
+        const list = Array.isArray(abs) ? abs : (abs?.payload || []);
+        for (const r of list) {
+          const reason = String(r.reason || r.reason_name || 'Пропуск');
+          const excused = r.is_excused === true || /болезн|уваж/i.test(reason);
+          pushItem({ date: String(r.date || r.from || '').slice(0, 10), subject: r.subject_name || 'Весь день', reason, status: excused ? 'У' : 'Н' });
+        }
+      } catch {}
+
+      if (!items.length) {
+        try {
+          const vis = await apiGet('visits', q);
+          for (const r of (vis?.payload || [])) {
+            const times = (r.visits || []).map(v => v.in && v.out ? `${v.in} – ${v.out}` : (v.in ? `вход ${v.in}` : `выход ${v.out}`)).filter(Boolean).join(', ');
+            if (times) pushItem({ date: r.date || '', subject: 'Посещение школы', reason: times, status: 'В' });
+          }
+        } catch {}
+      }
+
+      state.subjects.forEach(s => s.periods.forEach(p => p.marks.forEach(m => {
+        const u = m.value.trim().toUpperCase();
+        if (['Н', 'Б', 'У', 'О'].includes(u)) {
+          pushItem({ date: m.date, subject: s.subjectName, reason: m.comment || reasonForCode(u), status: u });
+        }
+      })));
+
+      items.sort((a, b) => b.date.localeCompare(a.date));
+      state.attendance = items;
+      state.attendanceLoaded = true;
+      renderAttendanceSheet();
+      if (showToast) toast('Посещаемость обновлена');
     }
 
     function closeSheet() {
@@ -1504,7 +1657,7 @@
       }
     }
 
-    /* ---------- PROFILE & ATTENDANCE ---------- */
+    /* ---------- PROFILE ---------- */
     function renderProfile() {
       document.getElementById('profStudentId').textContent = state.studentId || '—';
       document.getElementById('targetSelector').innerHTML = [4.50, 4.60, 4.65].map(v =>
@@ -1517,54 +1670,6 @@
       localStorage.setItem('prism_target_five', String(v));
       renderProfile();
       renderMarks();
-    }
-
-    async function loadAttendance(showToast = false) {
-      document.getElementById('attendanceList').innerHTML = '<div class="loader"></div>';
-      const now = new Date();
-      const from = new Date(now.getTime() - 60 * 86400000);
-      const q = { student_id: state.studentId, from: toIso(from), to: toIso(now) };
-      const items = [];
-
-      try {
-        const abs = await apiGet('absences', q);
-        const list = Array.isArray(abs) ? abs : (abs?.payload || []);
-        for (const r of list) {
-          const reason = String(r.reason || r.reason_name || 'Пропуск');
-          const excused = r.is_excused === true || /болезн|уваж/i.test(reason);
-          items.push({ date: String(r.date || r.from || '').slice(0, 10), subject: r.subject_name || 'Весь день', reason, status: excused ? 'У' : 'Н' });
-        }
-      } catch {}
-
-      if (!items.length) {
-        try {
-          const vis = await apiGet('visits', q);
-          for (const r of (vis?.payload || [])) {
-            const times = (r.visits || []).map(v => v.in && v.out ? `${v.in} – ${v.out}` : (v.in ? `вход ${v.in}` : `выход ${v.out}`)).filter(Boolean).join(', ');
-            if (times) items.push({ date: r.date || '', subject: 'Посещение школы', reason: times, status: 'В' });
-          }
-        } catch {}
-      }
-
-      state.subjects.forEach(s => s.periods.forEach(p => p.marks.forEach(m => {
-        const u = m.value.trim().toUpperCase();
-        if (['Н', 'Б', 'У', 'О'].includes(u)) {
-          items.push({ date: m.date, subject: s.subjectName, reason: m.comment || reasonForCode(u), status: u });
-        }
-      })));
-
-      items.sort((a, b) => b.date.localeCompare(a.date));
-      document.getElementById('attendanceList').innerHTML = items.length
-        ? items.slice(0, 40).map(it => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px;">
-            <div>
-              <div style="font-size:13px; font-weight:600;">${esc(it.subject)}</div>
-              <div style="font-size:11px; color:var(--muted);">${esc(it.date)} • ${esc(it.reason)}</div>
-            </div>
-            <span class="mark-chip ${it.status === 'В' || it.status === 'У' || it.status === 'Б' ? 'm4' : 'm3'}">${esc(it.status)}</span>
-          </div>`).join('')
-        : '<div class="empty" style="padding:14px;">Пропусков за 60 дней не найдено</div>';
-      if (showToast) toast('Посещаемость обновлена');
     }
 
     /* ---------- NAVIGATION ---------- */
@@ -1584,7 +1689,7 @@
       if (state.activeTab === 'schedule') loadSchedule(true);
       else if (state.activeTab === 'marks') loadMarks(true);
       else if (state.activeTab === 'radar') scanRadar();
-      else if (state.activeTab === 'profile') loadAttendance(true);
+      else if (state.activeTab === 'profile') loadMarks(true);
     }
 
     function initApp() {
