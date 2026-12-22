@@ -19,7 +19,6 @@
       --bg: #050608;
       --surface: rgba(20, 22, 28, 0.72);
       --surface-hi: rgba(30, 33, 42, 0.84);
-      --surface-solid: #111318;
       --border: rgba(255, 255, 255, 0.08);
       --border-hi: rgba(255, 255, 255, 0.15);
       --specular: inset 0 1px 0 rgba(255, 255, 255, 0.075);
@@ -27,7 +26,6 @@
       --text-2: #b8c0d0;
       --muted: #767f92;
 
-      /* Dynamic Accent (меняется в Профиле) */
       --accent: #7da8ff;
       --accent-rgb: 125, 168, 255;
       --accent-fg: #050608;
@@ -41,7 +39,6 @@
       --r-md: 18px;
       --r-sm: 12px;
 
-      /* 120Hz Spring Curves */
       --spring: cubic-bezier(0.22, 1.18, 0.36, 1);
       --spring-soft: cubic-bezier(0.25, 1, 0.32, 1);
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -52,25 +49,31 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
-      min-height: 100%;
+      background: var(--bg);
+      overflow-y: auto;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      overscroll-behavior-y: none;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
-    /* Тонкий холодный свет сверху вместо ИИ-пятен */
     .top-glow {
       position: fixed;
       top: -120px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(520px, 120vw);
+      width: 100%;
+      max-width: 520px;
       height: 240px;
       background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.14) 0%, transparent 72%);
       pointer-events: none;
@@ -158,14 +161,8 @@
       user-select: none;
       transition: transform 0.22s var(--spring), background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .btn:active {
-      transform: scale(0.94);
-    }
-    .btn-icon {
-      width: 38px;
-      padding: 0;
-      border-radius: 13px;
-    }
+    .btn:active { transform: scale(0.94); }
+    .btn-icon { width: 38px; padding: 0; border-radius: 13px; }
     .btn-accent {
       background: var(--accent);
       color: var(--accent-fg);
@@ -177,19 +174,12 @@
       border-color: rgba(var(--accent-rgb), 0.28);
       color: var(--accent);
     }
-    .btn-danger {
-      background: rgba(255, 94, 108, 0.1);
-      border-color: rgba(255, 94, 108, 0.24);
-      color: var(--red);
-    }
     .btn-full {
       width: 100%;
       height: 44px;
       border-radius: 16px;
     }
-    .btn.spinning svg {
-      animation: spin 0.7s linear infinite;
-    }
+    .btn.spinning svg { animation: spin 0.7s linear infinite; }
 
     /* Toast */
     .toast {
@@ -201,7 +191,7 @@
       z-index: 120;
       padding: 10px 16px;
       border-radius: 99px;
-      background: rgba(20, 23, 30, 0.9);
+      background: rgba(20, 23, 30, 0.92);
       border: 1px solid var(--border-hi);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
@@ -221,10 +211,8 @@
       opacity: 1;
     }
 
-    /* Tab transitions */
-    .tab-view {
-      display: none;
-    }
+    /* Tabs & Animations */
+    .tab-view { display: none; }
     .tab-view.active {
       display: block;
       animation: tabEnter 0.36s var(--spring-soft) both;
@@ -233,8 +221,6 @@
       from { opacity: 0; transform: translateY(10px) scale(0.99); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    /* Staggered card animation */
     @keyframes cardRise {
       from { opacity: 0; transform: translateY(14px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -254,7 +240,7 @@
     .slide-next { animation: slideFromRight 0.32s var(--spring-soft) both; }
     .slide-prev { animation: slideFromLeft 0.32s var(--spring-soft) both; }
 
-    /* Quick action bar in Schedule (Radar & Attendance like Android) */
+    /* Quick action bar in Schedule */
     .quick-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -281,11 +267,7 @@
       transition: transform 0.22s var(--spring), border-color 0.2s, background 0.2s;
     }
     .quick-pill:active { transform: scale(0.96); }
-    .quick-pill-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .quick-pill-left { display: flex; align-items: center; gap: 8px; }
     .quick-count {
       min-width: 22px;
       height: 22px;
@@ -298,10 +280,7 @@
       display: grid;
       place-items: center;
     }
-    .quick-count.alert {
-      background: rgba(255, 94, 108, 0.16);
-      color: var(--red);
-    }
+    .quick-count.alert { background: rgba(255, 94, 108, 0.16); color: var(--red); }
 
     /* Week Navigation & Day Strip */
     .week-bar {
@@ -311,12 +290,7 @@
       margin-bottom: 10px;
       gap: 8px;
     }
-    .week-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-2);
-      letter-spacing: -0.01em;
-    }
+    .week-title { font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: -0.01em; }
     .day-strip {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -338,18 +312,8 @@
       transition: transform 0.24s var(--spring), background 0.24s var(--ease-out), border-color 0.24s;
     }
     .day-pill:active { transform: scale(0.92); }
-    .day-pill .dow {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--muted);
-      transition: color 0.2s;
-    }
-    .day-pill .dom {
-      font-size: 15px;
-      font-weight: 700;
-      margin-top: 2px;
-      transition: color 0.2s;
-    }
+    .day-pill .dow { font-size: 10.5px; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+    .day-pill .dom { font-size: 15px; font-weight: 700; margin-top: 2px; transition: color 0.2s; }
     .day-pill.today::after {
       content: '';
       position: absolute;
@@ -366,12 +330,9 @@
       border-color: rgba(var(--accent-rgb), 0.42);
       box-shadow: var(--specular);
     }
-    .day-pill.active .dow,
-    .day-pill.active .dom {
-      color: var(--text);
-    }
+    .day-pill.active .dow, .day-pill.active .dom { color: var(--text); }
 
-    /* Lesson Cards */
+    /* Cards */
     .card {
       border-radius: var(--r-lg);
       padding: 15px 16px;
@@ -380,12 +341,8 @@
       overflow: hidden;
       transition: transform 0.22s var(--spring), border-color 0.2s;
     }
-    .card-interactive {
-      cursor: pointer;
-    }
-    .card-interactive:active {
-      transform: scale(0.975);
-    }
+    .card-interactive { cursor: pointer; }
+    .card-interactive:active { transform: scale(0.975); }
     .card.is-live {
       border-color: rgba(var(--accent-rgb), 0.42);
       background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.08) 0%, var(--surface) 100%);
@@ -397,7 +354,6 @@
       height: 2.5px;
       background: var(--accent);
       border-radius: 0 2px 2px 0;
-      transition: width 1s linear;
     }
     .live-tag {
       display: inline-flex;
@@ -420,11 +376,7 @@
       50% { opacity: 0.35; transform: scale(0.75); }
     }
 
-    .lesson-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-    }
+    .lesson-top { display: flex; align-items: flex-start; gap: 11px; }
     .lesson-num {
       width: 28px;
       height: 28px;
@@ -440,31 +392,10 @@
       margin-top: 1px;
     }
     .lesson-meta { flex: 1; min-width: 0; }
-    .lesson-name {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      line-height: 1.25;
-    }
-    .lesson-time {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-    .lesson-marks {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .badges-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-    }
+    .lesson-name { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+    .lesson-time { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+    .lesson-marks { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .badge {
       display: inline-flex;
       align-items: center;
@@ -475,16 +406,8 @@
       font-weight: 700;
       border: 1px solid transparent;
     }
-    .badge-control {
-      background: rgba(255, 94, 108, 0.13);
-      border-color: rgba(255, 94, 108, 0.3);
-      color: #ff8792;
-    }
-    .badge-miss {
-      background: rgba(245, 180, 76, 0.13);
-      border-color: rgba(245, 180, 76, 0.3);
-      color: var(--amber);
-    }
+    .badge-control { background: rgba(255, 94, 108, 0.13); border-color: rgba(255, 94, 108, 0.3); color: #ff8792; }
+    .badge-miss { background: rgba(245, 180, 76, 0.13); border-color: rgba(245, 180, 76, 0.3); color: var(--amber); }
     .lesson-section {
       margin-top: 10px;
       padding-top: 10px;
@@ -503,12 +426,7 @@
       color: var(--muted);
       margin-bottom: 3px;
     }
-    .attach-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
-    }
+    .attach-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .attach-chip {
       font-size: 11.5px;
       font-weight: 600;
@@ -522,9 +440,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      transition: transform 0.2s var(--spring);
     }
-    .attach-chip:active { transform: scale(0.95); }
 
     /* Mark Chips */
     .mark-chip {
@@ -551,7 +467,7 @@
     .m-sim { border-style: dashed; cursor: pointer; }
     .m-new { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.55); }
 
-    /* Segmented Control with sliding liquid thumb */
+    /* Segmented Control */
     .segmented {
       position: relative;
       display: grid;
@@ -592,7 +508,7 @@
     }
     .segmented button.active { color: var(--text); }
 
-    /* Marks Hero Card */
+    /* Marks Hero */
     .gpa-hero {
       border-radius: var(--r-lg);
       padding: 18px 20px;
@@ -602,35 +518,11 @@
       justify-content: space-between;
       gap: 14px;
     }
-    .gpa-big {
-      font-size: 38px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      transition: color 0.3s;
-    }
-    .gpa-meta {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 500;
-      margin-top: 6px;
-    }
-    .gpa-ring {
-      position: relative;
-      width: 64px;
-      height: 64px;
-      flex-shrink: 0;
-    }
-    .gpa-ring svg {
-      width: 64px;
-      height: 64px;
-      transform: rotate(-90deg);
-    }
-    .gpa-ring circle {
-      fill: none;
-      stroke-width: 5.5;
-      stroke-linecap: round;
-    }
+    .gpa-big { font-size: 38px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+    .gpa-meta { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 6px; }
+    .gpa-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .gpa-ring svg { width: 64px; height: 64px; transform: rotate(-90deg); }
+    .gpa-ring circle { fill: none; stroke-width: 5.5; stroke-linecap: round; }
     .gpa-ring .track { stroke: rgba(255, 255, 255, 0.08); }
     .gpa-ring .fill {
       stroke: var(--accent);
@@ -648,7 +540,6 @@
       color: var(--text-2);
     }
 
-    /* Period Pills */
     .pills-row {
       display: flex;
       gap: 7px;
@@ -678,43 +569,13 @@
       border-color: rgba(var(--accent-rgb), 0.45);
     }
 
-    /* Subject Card */
-    .subj-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .subj-name {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-    }
-    .subj-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .subj-avg {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .subj-proj {
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .marks-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .subj-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .subj-name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
+    .subj-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .subj-avg { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .subj-proj { padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .marks-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    /* Marks Feed */
     .feed-date {
       font-size: 11px;
       font-weight: 700;
@@ -736,7 +597,7 @@
     }
     .feed-row:active { transform: scale(0.975); }
 
-    /* Google Pixel Settings Style Groups (Profile) */
+    /* Pixel Settings Groups */
     .pixel-section-title {
       font-size: 11px;
       font-weight: 700;
@@ -745,11 +606,7 @@
       color: var(--muted);
       margin: 16px 6px 8px;
     }
-    .pixel-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .pixel-group { display: flex; flex-direction: column; gap: 3px; }
     .pixel-tile {
       display: flex;
       align-items: center;
@@ -771,19 +628,13 @@
     .pixel-title { font-size: 14px; font-weight: 600; }
     .pixel-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    /* Accent Swatches */
-    .swatches {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .swatches { display: flex; align-items: center; gap: 8px; }
     .swatch {
       width: 26px;
       height: 26px;
       border-radius: 50%;
       border: 2px solid transparent;
       cursor: pointer;
-      position: relative;
       transition: transform 0.24s var(--spring), border-color 0.2s;
     }
     .swatch:active { transform: scale(0.86); }
@@ -793,7 +644,7 @@
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
     }
 
-    /* Floating 3-Tab Liquid Glass Bottom Dock */
+    /* Floating 3-Tab Dock */
     .dock-wrap {
       position: fixed;
       left: 50%;
@@ -847,38 +698,31 @@
       transition: color 0.25s, transform 0.2s var(--spring);
     }
     .dock-btn:active { transform: scale(0.92); }
-    .dock-btn svg {
-      width: 21px;
-      height: 21px;
-      stroke-width: 1.9;
-      transition: transform 0.35s var(--spring);
-    }
+    .dock-btn svg { width: 21px; height: 21px; stroke-width: 1.9; transition: transform 0.35s var(--spring); }
     .dock-btn.active { color: var(--text); }
-    .dock-btn.active svg {
-      color: var(--accent);
-      transform: translateY(-1px) scale(1.06);
-    }
+    .dock-btn.active svg { color: var(--accent); transform: translateY(-1px) scale(1.06); }
 
-    /* Animated Draggable Bottom Sheet */
+    /* Draggable Bottom Sheet (fixed backdrop scroll bug) */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.3s var(--ease-out), visibility 0.3s;
+      transition: opacity 0.3s var(--ease-out), visibility 0.3s, background 0.3s;
     }
     .sheet-backdrop.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .sheet {
       width: 100%;
@@ -898,25 +742,11 @@
       transition: transform 0.42s var(--spring-soft);
       will-change: transform;
     }
-    .sheet-backdrop.open .sheet {
-      transform: translateY(0);
-    }
-    .sheet.dragging {
-      transition: none !important;
-    }
-    .sheet-handle-zone {
-      padding: 4px 0 14px;
-      cursor: grab;
-    }
-    .sheet-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.24);
-      margin: 0 auto;
-    }
+    .sheet-backdrop.open .sheet { transform: translateY(0); }
+    .sheet.dragging { transition: none !important; }
+    .sheet-handle-zone { padding: 4px 0 14px; cursor: grab; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.24); margin: 0 auto; }
 
-    /* Calculator & Attendance insides */
     .calc-box {
       padding: 14px;
       border-radius: 18px;
@@ -924,18 +754,8 @@
       border: 1px solid var(--border);
       margin-top: 12px;
     }
-    .calc-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-    .att-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 14px 0;
-    }
+    .calc-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .att-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
     .att-stat {
       padding: 12px 8px;
       border-radius: 16px;
@@ -954,13 +774,7 @@
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
     }
-    .video-wrap video {
-      width: 100%;
-      max-height: 420px;
-      border-radius: 14px;
-      display: block;
-      background: #000;
-    }
+    .video-wrap video { width: 100%; max-height: 420px; border-radius: 14px; display: block; background: #000; }
     .step-card {
       padding: 15px;
       border-radius: 20px;
@@ -968,12 +782,7 @@
       border: 1px solid var(--border);
       margin-bottom: 10px;
     }
-    .step-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 7px;
-    }
+    .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
     .step-num {
       width: 24px;
       height: 24px;
@@ -987,6 +796,8 @@
       font-weight: 800;
       flex-shrink: 0;
     }
+    .step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 11px; }
+    .step-desc b { color: var(--text-2); }
     .input {
       width: 100%;
       padding: 12px 14px;
@@ -1002,7 +813,6 @@
     }
     .input:focus { border-color: var(--accent); }
 
-    /* Skeleton Shimmer Loader */
     .skeleton {
       height: 92px;
       border-radius: var(--r-lg);
@@ -1018,25 +828,9 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .empty {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--muted);
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-    .footer-sign {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 22px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    .footer-sign a {
-      color: var(--accent);
-      text-decoration: none;
-    }
+    .empty { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+    .footer-sign { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 22px; font-weight: 600; }
+    .footer-sign a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -1059,11 +853,11 @@
       </button>
     </header>
 
-    <!-- LOGIN SCREEN -->
+    <!-- LOGIN SCREEN (Bookmarklet — работает без Команд и настроек iOS) -->
     <section id="loginView" class="glass card" style="display:none; padding:18px;">
       <h2 style="margin:0 0 6px; font-size:20px; letter-spacing:-0.02em;">Вход в Prism</h2>
       <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted); line-height:1.5;">
-        Пароль от Госуслуг сюда вводить не нужно — сессия хранится только на твоём устройстве.
+        Без ввода пароля от Госуслуг — настраивается один раз за 30 секунд прямо в Safari.
       </p>
 
       <div id="videoCard" class="video-wrap">
@@ -1080,39 +874,51 @@
       <div class="step-card">
         <div class="step-head">
           <div class="step-num">1</div>
-          <div style="font-size:14px; font-weight:700;">Установи Команду один раз</div>
+          <div style="font-size:14px; font-weight:700;">Скопируй кнопку входа</div>
         </div>
-        <p style="font-size:12px; color:var(--muted); line-height:1.45; margin:0 0 10px;">
-          Добавь Команду и включи в iPhone:<br>
-          <b style="color:var(--text-2);">Настройки → Команды → Дополнения → Разрешить запуск скриптов</b>.
+        <p class="step-desc">
+          Нажми кнопку ниже — скрипт скопируется в буфер обмена. <i>(На ПК эту кнопку можно просто перетащить на панель закладок.)</i>
         </p>
-        <button class="btn btn-full" onclick="openShortcut()">Добавить Команду «Войти в Prism»</button>
+        <a id="bookmarkletBtn" href="#" class="btn btn-accent btn-full" onclick="copyBookmarklet(event)">
+          Скопировать скрипт входа
+        </a>
       </div>
 
       <div class="step-card">
         <div class="step-head">
           <div class="step-num">2</div>
-          <div style="font-size:14px; font-weight:700;">Зайди в дневник и нажми «Поделиться»</div>
+          <div style="font-size:14px; font-weight:700;">Сохрани в закладки Safari (один раз)</div>
         </div>
-        <p style="font-size:12px; color:var(--muted); line-height:1.45; margin:0 0 10px;">
-          Открой «Мою школу» в Safari, войди через Госуслуги, нажми внизу <b style="color:var(--text-2);">Поделиться → Войти в Prism</b>.
+        <p class="step-desc" style="margin-bottom:0;">
+          1. Нажми внизу <b>Поделиться → Добавить закладку → Сохранить</b>.<br>
+          2. Открой <b>Закладки</b> (значок книжки внизу) → <b>Изменить</b> → нажми на новую закладку.<br>
+          3. Сотри старый адрес, <b>вставь скопированный скрипт</b> и нажми <b>Готово</b>.
         </p>
-        <a class="btn btn-full" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">Открыть dnevnik.edurb.ru</a>
       </div>
 
       <div class="step-card" style="margin-bottom:14px;">
         <div class="step-head">
           <div class="step-num">3</div>
-          <div style="font-size:14px; font-weight:700;">Если закрепил иконку на экране</div>
+          <div style="font-size:14px; font-weight:700;">Открой дневник и нажми закладку</div>
         </div>
-        <p style="font-size:12px; color:var(--muted); line-height:1.45; margin:0 0 10px;">
-          В Safari вход сработает сам. Если открыл Prism с рабочего стола — нажми кнопку ниже.
+        <p class="step-desc">
+          Войди на официальный сайт через Госуслуги, открой <b>Закладки</b> и нажми на созданную закладку <b>Prism</b> — тебя сразу перекинет сюда уже авторизованным.
         </p>
-        <button class="btn btn-accent btn-full" onclick="pasteLoginFromClipboard()">Войти из буфера обмена</button>
+        <a class="btn btn-full" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">
+          Открыть dnevnik.edurb.ru
+        </a>
+      </div>
+
+      <div class="step-card" style="margin-bottom:12px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:5px;">Если открыл Prism с иконки на экране «Домой»</div>
+        <p class="step-desc">
+          После нажатия закладки в Safari ссылка входа уже в буфере — просто нажми кнопку ниже.
+        </p>
+        <button class="btn btn-soft btn-full" onclick="pasteLoginFromClipboard()">Войти из буфера обмена</button>
       </div>
 
       <details style="font-size:12px; color:var(--muted);">
-        <summary style="cursor:pointer; font-weight:600; padding:4px 0;">Для теста на ПК: ввести токен вручную</summary>
+        <summary style="cursor:pointer; font-weight:600; padding:4px 0;">Ввести токен вручную (для теста)</summary>
         <div style="margin-top:10px;">
           <input id="manualToken" class="input" placeholder="aupd_token" />
           <input id="manualId" class="input" placeholder="active_student (числовой ID)" inputmode="numeric" />
@@ -1125,7 +931,7 @@
       </div>
     </section>
 
-    <!-- TAB 1: УРОКИ (Schedule + Radar & Attendance sheets like Android) -->
+    <!-- TAB 1: УРОКИ -->
     <section id="tab-schedule" class="tab-view">
       <div class="quick-row">
         <button class="quick-pill" onclick="openRadarSheet()">
@@ -1161,7 +967,7 @@
       <div id="scheduleList"></div>
     </section>
 
-    <!-- TAB 2: ОЦЕНКИ (Предметы + Лента) -->
+    <!-- TAB 2: ОЦЕНКИ -->
     <section id="tab-marks" class="tab-view">
       <div class="glass gpa-hero">
         <div>
@@ -1188,7 +994,7 @@
       <div id="marksContent"></div>
     </section>
 
-    <!-- TAB 3: ПРОФИЛЬ (Google Pixel Settings Style) -->
+    <!-- TAB 3: ПРОФИЛЬ -->
     <section id="tab-profile" class="tab-view">
       <div class="pixel-section-title">Внешний вид и расчёты</div>
       <div class="pixel-group">
@@ -1280,7 +1086,7 @@
   <script>
     const PROXY_URL = 'https://functions.yandexcloud.net/d4ebbgok6gjcgea07u35';
     const API_PREFIX = '/api/family/web/v1';
-    const SHORTCUT_URL = '';
+    const BOOKMARKLET_CODE = "javascript:(()=>{const g=n=>document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith(n+'='))?.slice(n.length+1);const t=g('aupd_token'),i=g('active_student');if(!t||!i)return alert('Сначала войди на dnevnik.edurb.ru через Госуслуги');const u='https://immortal6220.github.io/Prism-web/#token='+encodeURIComponent(t)+'&id='+encodeURIComponent(i);navigator.clipboard?.writeText(u).catch(()=>{});setTimeout(()=>location.href=u,80);})();";
 
     const ACCENTS = [
       { id: 'ice',    hex: '#7da8ff', rgb: '125, 168, 255', fg: '#050608' },
@@ -1409,7 +1215,7 @@
         }
       });
       if (resp.status === 401 || resp.status === 403) {
-        const err = new Error('Сессия истекла — обнови вход');
+        const err = new Error('Сессия истекла — нажми закладку Prism на сайте дневника');
         err.authExpired = true;
         throw err;
       }
@@ -1417,11 +1223,39 @@
       return resp.json();
     }
 
-    /* ---------- AUTH ---------- */
-    function openShortcut() {
-      if (!SHORTCUT_URL) return toast('Ссылка на Команду ещё не добавлена');
-      location.href = SHORTCUT_URL;
+    /* ---------- AUTH & BOOKMARKLET ---------- */
+    function setupBookmarkletBtn() {
+      const btn = document.getElementById('bookmarkletBtn');
+      if (btn) btn.setAttribute('href', BOOKMARKLET_CODE);
     }
+
+    async function copyBookmarklet(e) {
+      if (e) e.preventDefault();
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(BOOKMARKLET_CODE);
+        copied = true;
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = BOOKMARKLET_CODE;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { copied = document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+      }
+      if (copied) {
+        const btn = document.getElementById('bookmarkletBtn');
+        btn.textContent = '✓ Скрипт скопирован';
+        toast('Скрипт скопирован — вставь его в адрес закладки');
+        setTimeout(() => { btn.textContent = 'Скопировать скрипт входа'; }, 2400);
+      } else {
+        toast('Не удалось скопировать — попробуй ещё раз');
+      }
+    }
+
     function parseHashAuth(hashStr) {
       const raw = (hashStr || '').replace(/^#/, '');
       if (!raw) return false;
@@ -1989,7 +1823,7 @@
       loadSchedule(true, dir);
     }
 
-    /* ---------- RADAR (Bottom Sheet) ---------- */
+    /* ---------- RADAR SHEET ---------- */
     function collectRadarEvents() {
       const minIso = toIso(new Date());
       const events = [];
@@ -2069,7 +1903,7 @@
       }
     }
 
-    /* ---------- ATTENDANCE (Bottom Sheet) ---------- */
+    /* ---------- ATTENDANCE SHEET ---------- */
     function openAttendanceSheet() {
       openSheet();
       if (state.attendanceLoaded) {
@@ -2249,7 +2083,7 @@
       renderSubjectSheet();
     }
 
-    /* ---------- SHEET OPEN / CLOSE / DRAG GESTURE ---------- */
+    /* ---------- SHEET & GESTURES ---------- */
     function openSheet() {
       const box = document.getElementById('sheetBox');
       box.style.transform = '';
@@ -2263,7 +2097,6 @@
     }
 
     (function initGestures() {
-      // 1. Drag down to dismiss Bottom Sheet
       const sheet = document.getElementById('sheetBox');
       let startY = 0, dy = 0, dragging = false;
 
@@ -2291,7 +2124,6 @@
         else sheet.style.transform = '';
       });
 
-      // 2. Horizontal swipe in Schedule to change day
       const sched = document.getElementById('tab-schedule');
       let sx = 0, sy = 0;
       sched.addEventListener('touchstart', (e) => {
@@ -2353,7 +2185,6 @@
       btn.classList.add('spinning');
       try {
         if (state.activeTab === 'schedule') await loadSchedule(true);
-        else if (state.activeTab === 'marks') await loadMarks(true);
         else await loadMarks(true);
       } finally {
         setTimeout(() => btn.classList.remove('spinning'), 350);
@@ -2362,6 +2193,7 @@
 
     function initApp() {
       applyAccent(state.accentId);
+      setupBookmarkletBtn();
       parseHashAuth(location.hash);
       const authed = Boolean(state.token && state.studentId);
       document.getElementById('loginView').style.display = authed ? 'none' : 'block';
