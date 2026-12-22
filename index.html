@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Prism" />
-  <meta name="theme-color" content="#050608" />
+  <meta name="theme-color" content="#000000" />
   <title>Prism — Дневник</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
@@ -16,30 +16,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050608;
-      --surface: rgba(21, 24, 32, 0.64);
-      --surface-2: rgba(28, 32, 43, 0.74);
-      --surface-hi: rgba(38, 43, 58, 0.84);
-      --border: rgba(255, 255, 255, 0.085);
-      --border-hi: rgba(255, 255, 255, 0.16);
-      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-      --text: #f5f7fc;
-      --text-2: #bcc5d6;
-      --muted: #788296;
+      --bg: #000000;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.62);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-      --accent: #7da8ff;
-      --accent-rgb: 125, 168, 255;
-      --accent-2-rgb: 112, 134, 255;
-      --accent-fg: #050608;
+      --text: #f5f6f8;
+      --text-2: #a5aab5;
+      --muted: #787d88;
+
+      --glow-rgb: 235, 240, 255;
+      --glow-hex: #f5f7ff;
 
       --green: #38d996;
-      --blue: #63a4ff;
-      --amber: #f5b44c;
+      --blue: #5ca2ff;
+      --amber: #f2b749;
       --red: #ff5e6c;
-
-      --r-xl: 26px;
-      --r-lg: 22px;
-      --r-md: 16px;
 
       --spring: cubic-bezier(0.22, 1.18, 0.36, 1);
       --spring-soft: cubic-bezier(0.25, 1, 0.32, 1);
@@ -56,8 +48,6 @@
       padding: 0;
       background: var(--bg);
       overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255,255,255,0.14) transparent;
     }
 
     body {
@@ -71,200 +61,148 @@
       overflow-x: clip;
     }
 
-    /* Живая стеклянная атмосфера + тонкое зерно */
-    .bg-mesh {
+    /* Мягкое свечение в углах (цвет меняется в Профиле) */
+    .ambient-glow {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
     }
-    .bg-orb {
+    .glow-tl {
       position: absolute;
-      border-radius: 50%;
-      filter: blur(88px);
-      will-change: transform;
-      transition: background 0.6s var(--ease-out);
-    }
-    .bg-orb-1 {
-      width: 420px;
-      height: 300px;
-      top: -120px;
-      left: 50%;
-      transform: translateX(-65%);
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.22) 0%, transparent 72%);
-      animation: orbDrift1 16s ease-in-out infinite alternate;
-    }
-    .bg-orb-2 {
-      width: 360px;
-      height: 360px;
-      top: 180px;
-      right: -140px;
-      background: radial-gradient(circle, rgba(var(--accent-2-rgb), 0.13) 0%, transparent 72%);
-      animation: orbDrift2 20s ease-in-out infinite alternate;
-    }
-    .bg-orb-3 {
+      top: -110px;
+      left: -80px;
       width: 340px;
-      height: 260px;
+      height: 290px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--glow-rgb), 0.25) 0%, rgba(var(--glow-rgb), 0.07) 45%, transparent 72%);
+      filter: blur(36px);
+      transition: background 0.55s var(--ease-out);
+      animation: breatheGlow 10s ease-in-out infinite alternate;
+    }
+    .glow-br {
+      position: absolute;
       bottom: -100px;
-      left: -100px;
-      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.11) 0%, transparent 72%);
-      animation: orbDrift1 22s ease-in-out infinite alternate-reverse;
+      right: -80px;
+      width: 320px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--glow-rgb), 0.15) 0%, transparent 70%);
+      filter: blur(44px);
+      transition: background 0.55s var(--ease-out);
     }
-    .bg-noise {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.028;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-    @keyframes orbDrift1 {
-      from { transform: translate(-65%, 0) scale(1); }
-      to   { transform: translate(-45%, 24px) scale(1.08); }
-    }
-    @keyframes orbDrift2 {
-      from { transform: translate(0, 0) scale(1); }
-      to   { transform: translate(-30px, -28px) scale(1.1); }
+    @keyframes breatheGlow {
+      from { transform: translate(0, 0) scale(1); opacity: 0.9; }
+      to   { transform: translate(16px, 10px) scale(1.07); opacity: 1; }
     }
 
     .app {
       position: relative;
       z-index: 1;
-      max-width: 540px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 12px) + 8px) 16px calc(env(safe-area-inset-bottom, 16px) + 108px);
+      padding: calc(env(safe-area-inset-top, 14px) + 14px) 16px calc(env(safe-area-inset-bottom, 16px) + 114px);
     }
 
-    /* Liquid Glass Surface */
-    .glass {
-      position: relative;
-      background: linear-gradient(155deg, rgba(32, 36, 48, 0.7) 0%, rgba(16, 18, 25, 0.72) 100%);
-      backdrop-filter: blur(28px) saturate(160%);
-      -webkit-backdrop-filter: blur(28px) saturate(160%);
+    /* Карточки: нативные для списков и реальное Liquid Glass для data-glass панелей */
+    .glass-card {
+      border-radius: 24px;
       border: 1px solid var(--border);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), var(--specular);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), var(--specular);
+      --glass-tint: rgba(22, 23, 28, 0.72);
+      --glass-blur: 8;
+      --glass-bezel: 18;
+      --glass-depth: 18;
+      --glass-gap: 6;
+      --glass-shine: 0.38;
+      --glass-side: 0.18;
+      --glass-back: 0.75;
+      --glass-shade: 0.1;
+      --glass-saturate: 1.35;
     }
-    .glass::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.06), transparent 65%);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.35s var(--ease-out);
+    .glass-card:not(.lg-host) {
+      background: linear-gradient(155deg, rgba(27, 28, 34, 0.78) 0%, rgba(16, 17, 21, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
     }
-    .glass:hover::before { opacity: 1; }
+    .glass-card.lg-host {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
 
-    /* Sticky Morphing Topbar */
-    .topbar-wrap {
-      position: sticky;
-      top: calc(env(safe-area-inset-top, 8px) + 8px);
-      z-index: 45;
-      margin-bottom: 14px;
-    }
-    .topbar {
+    /* Шапка экрана */
+    .screen-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 4px;
-      border-radius: 22px;
-      border: 1px solid transparent;
-      transition: background 0.32s var(--ease-out), border-color 0.32s, padding 0.32s var(--spring-soft), box-shadow 0.32s;
       gap: 10px;
+      margin-bottom: 18px;
+      min-height: 44px;
     }
-    .topbar.scrolled {
-      padding: 8px 12px;
-      background: rgba(15, 17, 24, 0.78);
-      backdrop-filter: blur(28px) saturate(170%);
-      -webkit-backdrop-filter: blur(28px) saturate(170%);
-      border-color: var(--border-hi);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), var(--specular);
-    }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.08));
-      border: 1px solid rgba(var(--accent-rgb), 0.42);
-      box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.2), var(--specular);
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 16px;
-      transition: all 0.35s var(--spring);
-    }
-    .brand-title {
+    .screen-title {
       margin: 0;
-      font-size: 19px;
+      font-size: 31px;
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1.1;
+      line-height: 1.05;
     }
-    .brand-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 2px;
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
-    /* Buttons */
-    .btn {
+    /* Стеклянные кнопки-пилюли в шапке (работают на data-glass="button") */
+    .head-pill {
       height: 38px;
-      padding: 0 14px;
-      border-radius: 14px;
+      padding: 0 13px;
+      border-radius: 99px;
       border: 1px solid var(--border);
-      background: rgba(26, 30, 40, 0.72);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: var(--specular);
+      background: transparent;
       color: var(--text);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
-      text-decoration: none;
       user-select: none;
-      transition: transform 0.22s var(--spring), background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+      --glass-tint: rgba(28, 29, 36, 0.68);
+      --glass-blur: 6;
+      --glass-shine: 0.42;
     }
-    .btn:active { transform: scale(0.93); }
-    .btn-icon { width: 38px; padding: 0; border-radius: 13px; }
-    .btn-accent {
-      background: linear-gradient(135deg, var(--accent), rgba(var(--accent-rgb), 0.84));
-      color: var(--accent-fg);
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    .head-pill:not(.lg-host) {
+      background: rgba(24, 25, 30, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform 0.2s var(--spring);
     }
-    .btn-soft {
-      background: rgba(var(--accent-rgb), 0.14);
-      border-color: rgba(var(--accent-rgb), 0.3);
-      color: var(--accent);
-    }
-    .btn-full { width: 100%; height: 44px; border-radius: 16px; }
-    .btn.spinning svg { animation: spin 0.7s linear infinite; }
+    .head-pill:not(.lg-host):active { transform: scale(0.92); }
+    .head-pill.icon-only { width: 38px; padding: 0; }
+    .head-pill.has-alert { border-color: rgba(255, 94, 108, 0.48); color: #ff8a94; }
+    .head-pill.att-pill { color: var(--amber); border-color: rgba(242, 183, 73, 0.25); }
+    .head-pill.sync-pill { color: var(--text-2); font-size: 12.5px; }
+    .head-pill.spinning svg { animation: spin 0.7s linear infinite; }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 12px) + 12px);
+      top: calc(env(safe-area-inset-top, 12px) + 10px);
       left: 50%;
-      transform: translateX(-50%) translateY(-130%) scale(0.92);
+      transform: translateX(-50%) translateY(-130%) scale(0.93);
       opacity: 0;
       z-index: 120;
       padding: 10px 18px;
       border-radius: 99px;
-      background: rgba(20, 23, 32, 0.92);
-      border: 1px solid var(--border-hi);
-      backdrop-filter: blur(26px);
-      -webkit-backdrop-filter: blur(26px);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.58), var(--specular);
+      background: rgba(22, 23, 28, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
       font-size: 12.5px;
       font-weight: 600;
       color: var(--text);
@@ -273,739 +211,527 @@
       overflow: hidden;
       text-overflow: ellipsis;
       pointer-events: none;
-      transition: transform 0.44s var(--spring), opacity 0.26s var(--ease-out);
+      transition: transform 0.42s var(--spring), opacity 0.26s var(--ease-out);
     }
     .toast.show { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
 
-    /* Tabs & Animations */
+    /* Переключение вкладок без залипающего transform/opacity (чтобы Chrome не резал backdrop-filter) */
     .tab-view { display: none; }
-    .tab-view.active { display: block; animation: tabEnter 0.38s var(--spring-soft) both; }
-    @keyframes tabEnter {
-      from { opacity: 0; transform: translateY(12px) scale(0.988); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
+    .tab-view.active { display: block; animation: tabFade 0.28s var(--ease-out); }
+    @keyframes tabFade {
+      from { opacity: 0; translate: 0 8px; }
+      to   { opacity: 1; translate: none; }
     }
     @keyframes cardRise {
-      from { opacity: 0; transform: translateY(16px) scale(0.982); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
     }
-    @keyframes slideFromRight {
-      from { opacity: 0; transform: translateX(28px); }
-      to   { opacity: 1; transform: translateX(0); }
+    @keyframes slideNext {
+      from { opacity: 0; transform: translateX(24px); }
+      to   { opacity: 1; transform: none; }
     }
-    @keyframes slideFromLeft {
-      from { opacity: 0; transform: translateX(-28px); }
-      to   { opacity: 1; transform: translateX(0); }
+    @keyframes slidePrev {
+      from { opacity: 0; transform: translateX(-24px); }
+      to   { opacity: 1; transform: none; }
     }
     .anim-card {
-      animation: cardRise 0.42s var(--spring-soft) both;
-      animation-delay: calc(var(--i, 0) * 30ms);
+      animation: cardRise 0.36s var(--spring-soft) backwards;
+      animation-delay: calc(var(--i, 0) * 24ms);
     }
-    .slide-next { animation: slideFromRight 0.34s var(--spring-soft) both; }
-    .slide-prev { animation: slideFromLeft 0.34s var(--spring-soft) both; }
+    .slide-next { animation: slideNext 0.3s var(--spring-soft); }
+    .slide-prev { animation: slidePrev 0.3s var(--spring-soft); }
 
-    /* Smart Day Hero Card in Schedule */
-    .day-hero {
-      border-radius: var(--r-xl);
-      padding: 16px 18px;
-      margin-bottom: 11px;
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(22, 25, 34, 0.72) 60%, rgba(16, 18, 25, 0.78) 100%);
-      overflow: hidden;
-    }
-    .day-hero-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .day-hero-date {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-    }
-    .day-hero-sub {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-2);
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .hw-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-    .hw-pill.all-done {
-      background: rgba(56, 217, 150, 0.15);
-      border-color: rgba(56, 217, 150, 0.35);
-      color: var(--green);
-    }
-    .hw-bar {
-      margin-top: 12px;
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    .hw-bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--accent), var(--green));
-      transition: width 0.5s var(--spring-soft);
-    }
-
-    /* Quick action pills (Radar & Attendance) */
-    .quick-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .quick-pill {
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 17px;
-      border: 1px solid var(--border);
-      background: linear-gradient(155deg, rgba(30, 34, 46, 0.72), rgba(18, 20, 28, 0.72));
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), var(--specular);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
+    /* ---------- УРОКИ ---------- */
+    .week-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
-      transition: transform 0.22s var(--spring), border-color 0.2s, background 0.2s;
-    }
-    .quick-pill:active { transform: scale(0.95); }
-    .quick-pill-left { display: flex; align-items: center; gap: 9px; }
-    .quick-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .quick-count {
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 99px;
-      background: rgba(var(--accent-rgb), 0.16);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-    }
-    .quick-count.alert { background: rgba(255, 94, 108, 0.18); color: var(--red); }
-
-    /* Week Navigation & Day Strip */
-    .week-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 9px;
-      gap: 8px;
-    }
-    .week-title { font-size: 12.5px; font-weight: 600; color: var(--text-2); letter-spacing: -0.01em; }
-    .day-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
       margin-bottom: 14px;
-      padding: 5px;
-      border-radius: 21px;
-      background: rgba(16, 19, 26, 0.72);
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), var(--specular);
     }
-    .day-pill {
-      position: relative;
-      padding: 10px 2px;
-      border-radius: 16px;
-      border: 1px solid transparent;
+    .week-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      --glass-tint: rgba(26, 27, 33, 0.72);
+      --glass-blur: 6;
+      --glass-shine: 0.4;
+    }
+    .week-arrow:not(.lg-host) { background: rgba(24, 25, 30, 0.72); }
+    .week-center {
       text-align: center;
       cursor: pointer;
-      transition: transform 0.24s var(--spring), background 0.24s var(--ease-out), border-color 0.24s, box-shadow 0.24s;
+      user-select: none;
     }
-    .day-pill:active { transform: scale(0.9); }
-    .day-pill .dow { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); transition: color 0.2s; }
-    .day-pill .dom { font-size: 15.5px; font-weight: 700; margin-top: 3px; transition: color 0.2s; }
-    .day-pill.today::after {
+    .week-range { font-size: 16.5px; font-weight: 700; letter-spacing: -0.015em; }
+    .week-dayname { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+
+    /* 6 капсул дней с живой перетаскиваемой каплей Liquid Glass (bar: false) */
+    .day-strip {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+      --glass-accent: #ffffff;
+      --glass-pill: rgba(255, 255, 255, 0.13);
+    }
+    .day-strip > .lg-pill {
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .day-card {
+      position: relative;
+      padding: 12px 4px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(20, 21, 26, 0.72);
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-2);
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .day-card .dow { font-size: 12px; font-weight: 500; opacity: 0.72; }
+    .day-card .dom { font-size: 17px; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .day-card.today::after {
       content: '';
       position: absolute;
-      bottom: 4px;
+      bottom: 5px;
       left: 50%;
       transform: translateX(-50%);
-      width: 5px;
-      height: 5px;
+      width: 4px;
+      height: 4px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8);
+      background: var(--glow-hex);
     }
-    .day-pill.active {
-      background: linear-gradient(155deg, rgba(var(--accent-rgb), 0.26), rgba(var(--accent-rgb), 0.12));
-      border-color: rgba(var(--accent-rgb), 0.48);
-      box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.16), var(--specular);
+    .day-strip:not(.lg-host) .day-card.active {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--border-strong);
+      color: #fff;
     }
-    .day-pill.active .dow, .day-pill.active .dom { color: #fff; }
 
-    /* Cards */
-    .card {
-      border-radius: var(--r-lg);
-      padding: 15px 16px;
-      margin-bottom: 10px;
+    /* Карточки уроков */
+    .lesson-card {
       position: relative;
+      padding: 18px 18px 17px;
+      margin-bottom: 12px;
       overflow: hidden;
-      transition: transform 0.24s var(--spring), border-color 0.22s, box-shadow 0.22s;
     }
-    .card-interactive { cursor: pointer; }
-    .card-interactive:active { transform: scale(0.972); }
-    .card.is-live {
-      border-color: rgba(var(--accent-rgb), 0.48);
-      background: linear-gradient(155deg, rgba(var(--accent-rgb), 0.14) 0%, rgba(18, 21, 29, 0.78) 100%);
-      box-shadow: 0 14px 36px rgba(var(--accent-rgb), 0.12), var(--specular);
+    .lesson-card.is-live {
+      border-color: rgba(var(--glow-rgb), 0.5);
+      box-shadow: 0 10px 30px rgba(var(--glow-rgb), 0.08), var(--specular);
     }
-    .lesson-accent-strip {
-      position: absolute;
-      left: 0;
-      top: 14px;
-      bottom: 14px;
-      width: 3px;
-      border-radius: 0 4px 4px 0;
-      opacity: 0.82;
-    }
-    .live-progress {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent), #a6c4ff);
-      border-radius: 0 3px 3px 0;
-      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.7);
-    }
-    .live-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 99px;
-      background: rgba(var(--accent-rgb), 0.16);
-      border: 1px solid rgba(var(--accent-rgb), 0.3);
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-      animation: pulse 1.8s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.75); }
-    }
-
-    .lesson-top { display: flex; align-items: flex-start; gap: 11px; }
-    .lesson-num {
-      width: 30px;
-      height: 30px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
+    .lesson-grid {
       display: grid;
-      place-items: center;
-      font-size: 12.5px;
-      font-weight: 800;
-      flex-shrink: 0;
-      margin-top: 1px;
+      grid-template-columns: 52px 1fr;
+      gap: 14px;
+      align-items: start;
     }
-    .lesson-meta { flex: 1; min-width: 0; }
-    .lesson-name { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
-    .lesson-time { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 3px; }
-    .lesson-marks { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-
-    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .lesson-times { padding-top: 2px; line-height: 1.35; }
+    .t-start { font-size: 14px; font-weight: 700; color: var(--text); }
+    .t-end { font-size: 12.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+    .lesson-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .lesson-subj { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+    .lesson-room { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; padding-top: 2px; flex-shrink: 0; }
+    .lesson-hw {
+      margin-top: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .lesson-hw.clickable { cursor: pointer; transition: opacity 0.2s; }
+    .lesson-hw.done { text-decoration: line-through; opacity: 0.45; }
+    .lesson-topic { margin-top: 7px; font-size: 12.5px; line-height: 1.4; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+    .lesson-footer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+    .live-progress { position: absolute; left: 0; bottom: 0; height: 2.5px; background: var(--glow-hex); opacity: 0.85; }
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
       font-weight: 700;
       border: 1px solid transparent;
     }
-    .badge-control { background: rgba(255, 94, 108, 0.14); border-color: rgba(255, 94, 108, 0.32); color: #ff8792; }
-    .badge-miss { background: rgba(245, 180, 76, 0.14); border-color: rgba(245, 180, 76, 0.32); color: var(--amber); }
-
-    .lesson-section {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 13px;
-      line-height: 1.48;
-      color: #d7deec;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .section-kicker {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    /* Interactive Homework Box */
-    .hw-box {
-      margin-top: 10px;
-      padding: 11px 12px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      transition: background 0.24s, border-color 0.24s, transform 0.2s var(--spring);
-    }
-    .hw-box:active { transform: scale(0.985); }
-    .hw-box.done {
-      background: rgba(56, 217, 150, 0.07);
-      border-color: rgba(56, 217, 150, 0.24);
-    }
-    .hw-check {
-      width: 21px;
-      height: 21px;
-      border-radius: 7px;
-      border: 1.8px solid rgba(255, 255, 255, 0.24);
-      background: rgba(0, 0, 0, 0.25);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-      transition: all 0.28s var(--spring);
-    }
-    .hw-box.done .hw-check {
-      background: var(--green);
-      border-color: var(--green);
-      box-shadow: 0 4px 12px rgba(56, 217, 150, 0.35);
-      transform: scale(1.05);
-    }
-    .hw-check svg {
-      width: 13px;
-      height: 13px;
-      stroke: #050608;
-      stroke-width: 3;
-      opacity: 0;
-      transform: scale(0.5);
-      transition: all 0.24s var(--spring);
-    }
-    .hw-box.done .hw-check svg { opacity: 1; transform: scale(1); }
-    .hw-text {
-      flex: 1;
-      min-width: 0;
-      font-size: 13px;
-      line-height: 1.46;
-      color: #dce3f0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      transition: opacity 0.24s, color 0.24s;
-    }
-    .hw-box.done .hw-text {
-      color: var(--muted);
-      text-decoration: line-through;
-      opacity: 0.78;
-    }
-
-    .attach-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .badge-control { background: rgba(255, 94, 108, 0.14); border-color: rgba(255, 94, 108, 0.3); color: #ff8a94; }
+    .badge-miss { background: rgba(242, 183, 73, 0.14); border-color: rgba(242, 183, 73, 0.3); color: var(--amber); }
     .attach-chip {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--accent);
+      color: var(--blue);
       text-decoration: none;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 10px;
-      background: rgba(var(--accent-rgb), 0.12);
-      border: 1px solid rgba(var(--accent-rgb), 0.26);
+      background: rgba(92, 162, 255, 0.12);
+      border: 1px solid rgba(92, 162, 255, 0.25);
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    /* Mark Chips */
+    /* Оценки-квадратики */
     .mark-chip {
-      min-width: 32px;
-      height: 32px;
-      padding: 0 8px;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
       border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       border: 1px solid transparent;
       user-select: none;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
       transition: transform 0.2s var(--spring);
     }
     .mark-chip:active { transform: scale(0.9); }
-    .mark-chip sub { font-size: 9px; margin-left: 2px; opacity: 0.85; font-weight: 600; }
-    .m5 { background: rgba(56, 217, 150, 0.15); border-color: rgba(56, 217, 150, 0.34); color: var(--green); }
-    .m4 { background: rgba(99, 164, 255, 0.15); border-color: rgba(99, 164, 255, 0.34); color: var(--blue); }
-    .m3 { background: rgba(245, 180, 76, 0.15); border-color: rgba(245, 180, 76, 0.34); color: var(--amber); }
-    .m2 { background: rgba(255, 94, 108, 0.16); border-color: rgba(255, 94, 108, 0.36); color: var(--red); }
-    .m0 { background: rgba(255, 255, 255, 0.06); border-color: var(--border); color: var(--muted); }
+    .mark-chip sub { font-size: 9.5px; margin-left: 2px; opacity: 0.85; font-weight: 600; }
+    .m5 { background: rgba(56, 217, 150, 0.14); border-color: rgba(56, 217, 150, 0.22); color: var(--green); }
+    .m4 { background: rgba(92, 162, 255, 0.14); border-color: rgba(92, 162, 255, 0.22); color: var(--blue); }
+    .m3 { background: rgba(242, 183, 73, 0.16); border-color: rgba(242, 183, 73, 0.24); color: var(--amber); }
+    .m2 { background: rgba(255, 94, 108, 0.16); border-color: rgba(255, 94, 108, 0.26); color: var(--red); }
+    .m0 { background: rgba(255, 255, 255, 0.08); border-color: var(--border); color: var(--muted); }
     .m-sim { border-style: dashed; cursor: pointer; }
-    .m-new { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.65), 0 0 12px rgba(var(--accent-rgb), 0.35); }
+    .m-new { box-shadow: 0 0 0 1.5px rgba(var(--glow-rgb), 0.7); }
 
-    /* Segmented Control */
-    .segmented {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(var(--cols, 2), 1fr);
-      padding: 4px;
-      border-radius: 17px;
-      background: rgba(15, 17, 24, 0.82);
-      border: 1px solid var(--border);
-      box-shadow: var(--specular);
-      margin-bottom: 12px;
-    }
-    .segmented-thumb {
-      position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc((100% - 8px) / var(--cols, 2));
-      border-radius: 13px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), var(--specular);
-      transform: translateX(calc(var(--idx, 0) * 100%));
-      transition: transform 0.38s var(--spring);
-      pointer-events: none;
-    }
-    .segmented button {
-      position: relative;
-      z-index: 1;
-      height: 36px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: color 0.24s;
-    }
-    .segmented button.active { color: var(--text); }
-
-    /* Marks Hero Card + Grade Distribution Bar */
-    .gpa-hero {
-      border-radius: var(--r-xl);
-      padding: 18px 20px;
-      margin-bottom: 12px;
-      background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.13) 0%, rgba(22, 25, 34, 0.76) 55%, rgba(15, 17, 24, 0.82) 100%);
-    }
-    .gpa-hero-top {
+    /* ---------- ОЦЕНКИ ---------- */
+    .gpa-card {
+      padding: 20px 22px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
+      --glass-tint: rgba(24, 26, 32, 0.7);
+      --glass-shine: 0.45;
     }
-    .gpa-big { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
-    .gpa-meta { font-size: 12px; color: var(--text-2); font-weight: 500; margin-top: 6px; }
-    .gpa-ring { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
-    .gpa-ring svg { width: 68px; height: 68px; transform: rotate(-90deg); }
-    .gpa-ring circle { fill: none; stroke-width: 5.5; stroke-linecap: round; }
-    .gpa-ring .track { stroke: rgba(255, 255, 255, 0.08); }
-    .gpa-ring .fill {
-      stroke: var(--accent);
-      stroke-dasharray: 163.36;
-      stroke-dashoffset: 163.36;
-      filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.4));
-      transition: stroke-dashoffset 0.85s var(--spring-soft), stroke 0.3s;
-    }
-    .gpa-ring-label {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .gpa-period { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+    .gpa-value { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; margin-top: 6px; }
+    .gpa-right { text-align: right; }
+    .gpa-total { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+    .gpa-total-lbl { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; }
 
-    .dist-wrap { margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
-    .dist-bar {
-      display: flex;
-      gap: 3px;
-      height: 7px;
-      border-radius: 99px;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .dist-seg { height: 100%; border-radius: 99px; transition: width 0.65s var(--spring-soft); }
-    .dist-legend {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 9px;
-      flex-wrap: wrap;
-    }
-    .dist-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-2);
-    }
-    .dist-dot { width: 7px; height: 7px; border-radius: 50%; }
-
+    /* Пилюли периодов */
     .pills-row {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
+      padding: 2px 0 6px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
     .pills-row::-webkit-scrollbar { display: none; }
-    .pill {
+    .period-pill {
       flex-shrink: 0;
-      padding: 8px 14px;
+      height: 40px;
+      padding: 0 18px;
       border-radius: 99px;
       border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
+      background: rgba(20, 21, 26, 0.74);
+      color: var(--text-2);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .pill:active { transform: scale(0.92); }
-    .pill.active {
-      color: var(--text);
-      background: rgba(var(--accent-rgb), 0.2);
-      border-color: rgba(var(--accent-rgb), 0.48);
-      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.16);
+    .period-pill:active { transform: scale(0.94); }
+    .period-pill.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.13);
+      border-color: var(--border-strong);
+      box-shadow: var(--specular);
     }
 
-    /* Subject Cards with progress bar */
-    .subj-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .subj-name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
-    .subj-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .subj-avg { font-size: 19px; font-weight: 800; letter-spacing: -0.025em; }
-    .subj-proj { padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; }
-    .marks-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .subj-foot {
-      margin-top: 12px;
+    /* Предметы / Новые / Итоги (Liquid Glass Tabs Loupe) + Сортировка */
+    .marks-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .subj-meter {
+    .seg-glass {
       flex: 1;
-      height: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 4px;
       border-radius: 99px;
-      background: rgba(255, 255, 255, 0.07);
-      overflow: hidden;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      --glass-tint: rgba(20, 21, 27, 0.72);
+      --glass-pill: rgba(255, 255, 255, 0.14);
+      --glass-accent: #ffffff;
+      --glass-drop-kind: loupe;
+      --glass-blur: 6;
+      --glass-shine: 0.45;
+      --glass-saturate: 1.3;
     }
-    .subj-meter-fill {
-      height: 100%;
+    .seg-glass > .lg-pill {
+      border: 1px solid rgba(255, 255, 255, 0.44);
+    }
+    .seg-glass button {
+      height: 36px;
+      border: none;
       border-radius: 99px;
-      transition: width 0.6s var(--spring-soft);
-    }
-    .subj-hint {
-      font-size: 10.5px;
+      background: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
+      cursor: pointer;
     }
+    .seg-glass button.active { color: #fff; }
+    .seg-glass:not(.lg-host) { background: rgba(18, 19, 24, 0.85); }
+    .seg-glass:not(.lg-host) button.active { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.45); }
 
-    .feed-date {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 14px 4px 8px;
+    .sort-pill {
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      --glass-tint: rgba(22, 23, 29, 0.74);
+      --glass-blur: 6;
+      --glass-shine: 0.4;
     }
-    .feed-row {
+    .sort-pill:not(.lg-host) { background: rgba(18, 19, 24, 0.85); }
+
+    /* Карточка предмета */
+    .subj-card {
+      padding: 18px 18px 17px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.22s var(--spring), border-color 0.2s;
+    }
+    .subj-card:active { transform: scale(0.975); }
+    .subj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .subj-name { font-size: 16.5px; font-weight: 700; line-height: 1.28; letter-spacing: -0.015em; }
+    .subj-avg { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; flex-shrink: 0; }
+    .marks-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .feed-date { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 6px 8px; }
+    .feed-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 15px;
-      border-radius: 18px;
+      padding: 14px 16px;
       margin-bottom: 8px;
+      border-radius: 20px;
       cursor: pointer;
       transition: transform 0.2s var(--spring);
     }
-    .feed-row:active { transform: scale(0.975); }
+    .feed-card:active { transform: scale(0.975); }
 
-    /* Profile Hero + Pixel Settings */
-    .prof-hero {
-      border-radius: var(--r-xl);
-      padding: 18px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.14), rgba(20, 22, 30, 0.78));
-    }
-    .prof-avatar {
-      width: 54px;
-      height: 54px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.3), rgba(var(--accent-rgb), 0.1));
-      border: 1px solid rgba(var(--accent-rgb), 0.45);
-      box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.2), var(--specular);
-      display: grid;
-      place-items: center;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-    .prof-stats {
-      display: flex;
-      gap: 14px;
-      margin-top: 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-2);
-    }
+    /* ---------- ПРОФИЛЬ ---------- */
+    .prof-card { padding: 18px; margin-bottom: 12px; }
+    .prof-kicker { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .prof-acc-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 15px; }
+    .prof-btn-row { display: flex; gap: 10px; }
 
-    .pixel-section-title {
-      font-size: 11px;
+    .btn-white {
+      flex: 1;
+      height: 46px;
+      border-radius: 16px;
+      border: none;
+      background: #e8ecf4;
+      color: #08090c;
+      font-family: inherit;
+      font-size: 14.5px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-      margin: 16px 6px 8px;
+      cursor: pointer;
+      --glass-tint: rgba(236, 240, 248, 0.92);
+      --glass-tone: light;
     }
-    .pixel-group { display: flex; flex-direction: column; gap: 3px; }
-    .pixel-tile {
+    .btn-logout {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 94, 108, 0.36);
+      background: transparent;
+      color: #ff6e7b;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      --glass-tint: rgba(255, 94, 108, 0.14);
+    }
+    .btn-logout:not(.lg-host) { background: rgba(255, 94, 108, 0.08); }
+
+    /* Настоящий Liquid Glass Switch */
+    .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 15px 16px;
-      background: linear-gradient(155deg, rgba(28, 32, 43, 0.68), rgba(18, 20, 28, 0.72));
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      gap: 14px;
+    }
+    .toggle-row + .toggle-row {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .toggle-row [data-glass="switch"] {
+      flex-shrink: 0;
+      --glass-scale: 1.02;
+      --glass-accent: rgba(255, 255, 255, 0.36);
+      --glass-track: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Доп. функции */
+    .extra-row { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .extra-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border);
-      box-shadow: var(--specular);
-      border-radius: 8px;
-      transition: background 0.2s, transform 0.2s var(--spring);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      flex-shrink: 0;
     }
-    .pixel-tile:first-child { border-top-left-radius: 22px; border-top-right-radius: 22px; }
-    .pixel-tile:last-child { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
-    .pixel-tile.clickable { cursor: pointer; }
-    .pixel-tile.clickable:active { transform: scale(0.98); background: var(--surface-hi); }
-    .pixel-title { font-size: 14px; font-weight: 600; }
-    .pixel-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .swatches { display: flex; align-items: center; gap: 8px; }
-    .swatch {
-      width: 26px;
-      height: 26px;
+    /* Цвет свечения (5 кружков) */
+    .glow-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }
+    .glow-opt { display: flex; flex-direction: column; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+    .glow-dot {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.24s var(--spring), border-color 0.2s, box-shadow 0.2s;
+      display: grid;
+      place-items: center;
+      transition: transform 0.26s var(--spring), box-shadow 0.3s;
     }
-    .swatch:active { transform: scale(0.84); }
-    .swatch.active {
-      transform: scale(1.14);
-      border-color: #fff;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+    .glow-opt:active .glow-dot { transform: scale(0.88); }
+    .glow-opt.active .glow-dot { transform: scale(1.06); box-shadow: 0 0 24px 3px rgba(var(--dot-rgb), 0.65); }
+    .glow-lbl { font-size: 12px; font-weight: 500; color: var(--muted); transition: color 0.2s; }
+    .glow-opt.active .glow-lbl { color: #fff; font-weight: 700; }
+
+    /* Порог для пятёрки */
+    .threshold-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    .thresh-btn {
+      height: 44px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      --glass-tint: rgba(255, 255, 255, 0.05);
+      --glass-blur: 4;
+    }
+    .thresh-btn.active {
+      border-color: var(--border-strong);
+      --glass-tint: rgba(255, 255, 255, 0.16);
+    }
+    .thresh-btn:not(.lg-host).active { background: rgba(255, 255, 255, 0.14); }
+
+    .author-card {
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
     }
 
-    /* Floating 3-Tab Liquid Glass Dock */
+    /* ---------- НИЖНИЙ ДОК (Настоящий Liquid Glass Tabs + Loupe) ---------- */
     .dock-wrap {
       position: fixed;
-      left: 50%;
+      left: 0;
+      right: 0;
       bottom: calc(env(safe-area-inset-bottom, 12px) + 12px);
-      transform: translateX(-50%);
       z-index: 50;
-      width: min(calc(100% - 36px), 346px);
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
     }
     .dock {
-      position: relative;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding: 6px;
-      border-radius: 28px;
-      background: rgba(15, 17, 24, 0.8);
-      backdrop-filter: blur(34px) saturate(180%);
-      -webkit-backdrop-filter: blur(34px) saturate(180%);
-      border: 1px solid var(--border-hi);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68), var(--specular);
+      border-radius: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      color: rgba(255, 255, 255, 0.56);
+      /* Параметры для millkivey/liquid-glass */
+      --glass-tint: rgba(24, 25, 31, 0.54);
+      --glass-pill: rgba(255, 255, 255, 0.13);
+      --glass-accent: #ffffff;
+      --glass-drop-kind: loupe;
+      --glass-blur: 6;
+      --glass-bezel: 18;
+      --glass-depth: 20;
+      --glass-saturate: 1.5;
+      --glass-shine: 0.52;
+      --glass-side: 0.24;
+      --glass-back: 0.85;
     }
-    .dock-indicator {
-      position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 6px;
-      width: calc((100% - 12px) / 3);
-      border-radius: 22px;
-      background: linear-gradient(155deg, rgba(var(--accent-rgb), 0.25), rgba(var(--accent-rgb), 0.11));
-      border: 1px solid rgba(var(--accent-rgb), 0.38);
-      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.18), var(--specular);
-      transform: translateX(calc(var(--idx, 0) * 100%));
-      transition: transform 0.44s var(--spring);
-      pointer-events: none;
+    .dock > .lg-pill {
+      border: 1px solid rgba(255, 255, 255, 0.46);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .dock:not(.lg-host) {
+      background: rgba(22, 23, 28, 0.78);
+      backdrop-filter: blur(30px) saturate(160%);
+      -webkit-backdrop-filter: blur(30px) saturate(160%);
+    }
+    .dock:not(.lg-host) .dock-btn.active {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.44);
     }
     .dock-btn {
-      position: relative;
-      z-index: 1;
-      border: none;
-      background: transparent;
-      color: var(--muted);
+      border: 1px solid transparent;
+      background: none;
+      color: inherit;
       font-family: inherit;
-      padding: 8px 4px;
-      border-radius: 22px;
+      padding: 9px 4px;
+      border-radius: 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 10.5px;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: color 0.25s, transform 0.2s var(--spring);
     }
-    .dock-btn:active { transform: scale(0.9); }
-    .dock-btn svg { width: 21px; height: 21px; stroke-width: 1.95; transition: transform 0.36s var(--spring); }
-    .dock-btn.active { color: #fff; }
-    .dock-btn.active svg { color: var(--accent); transform: translateY(-1px) scale(1.08); }
+    .dock-btn svg { width: 22px; height: 22px; stroke-width: 1.9; }
+    .dock-btn.active { color: #ffffff; }
 
-    /* Draggable Bottom Sheet */
+    /* ---------- ШТОРКИ ---------- */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -1023,32 +749,32 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      background: rgba(0, 0, 0, 0.64);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.66);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     .sheet {
       width: 100%;
-      max-width: 540px;
+      max-width: 500px;
       max-height: 86vh;
       overflow-y: auto;
       overscroll-behavior: contain;
       padding: 12px 18px calc(env(safe-area-inset-bottom, 16px) + 22px);
       border-radius: 28px 28px 0 0;
-      background: linear-gradient(180deg, rgba(22, 25, 34, 0.96) 0%, rgba(13, 15, 21, 0.98) 100%);
-      backdrop-filter: blur(34px);
-      -webkit-backdrop-filter: blur(34px);
-      border: 1px solid var(--border-hi);
+      background: rgba(16, 17, 22, 0.96);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-bottom: none;
-      box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.65), var(--specular);
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72), var(--specular);
       transform: translateY(100%);
-      transition: transform 0.44s var(--spring-soft);
+      transition: transform 0.42s var(--spring-soft);
       will-change: transform;
     }
     .sheet-backdrop.open .sheet { transform: translateY(0); }
     .sheet.dragging { transition: none !important; }
     .sheet-handle-zone { padding: 4px 0 14px; cursor: grab; }
-    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.25); margin: 0 auto; }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.26); margin: 0 auto; }
 
     .calc-box {
       padding: 14px;
@@ -1067,21 +793,13 @@
       text-align: center;
     }
     .att-stat-val { font-size: 20px; font-weight: 800; }
-    .att-stat-lbl { font-size: 10px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .att-stat-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 3px; }
 
-    /* Login View */
-    .video-wrap {
-      margin-bottom: 12px;
-      padding: 10px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid var(--border);
-    }
-    .video-wrap video { width: 100%; max-height: 420px; border-radius: 14px; display: block; background: #000; }
+    /* Экран входа */
     .step-card {
       padding: 15px;
       border-radius: 20px;
-      background: rgba(255, 255, 255, 0.035);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       margin-bottom: 10px;
     }
@@ -1090,320 +808,327 @@
       width: 24px;
       height: 24px;
       border-radius: 8px;
-      background: rgba(var(--accent-rgb), 0.18);
-      border: 1px solid rgba(var(--accent-rgb), 0.38);
-      color: var(--accent);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
       display: grid;
       place-items: center;
       font-size: 12px;
       font-weight: 800;
       flex-shrink: 0;
     }
-    .step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 0 11px; }
-    .step-desc b { color: var(--text-2); }
+    .step-desc { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin: 0 0 11px; }
+    .step-desc b { color: #fff; }
+    .btn-outline {
+      width: 100%;
+      height: 44px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
     .input {
       width: 100%;
       padding: 12px 14px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: rgba(6, 7, 10, 0.8);
+      background: rgba(6, 7, 10, 0.85);
       color: var(--text);
       font-family: inherit;
       font-size: 13px;
       outline: none;
       margin-bottom: 9px;
-      transition: border-color 0.2s;
     }
-    .input:focus { border-color: var(--accent); }
+    .input:focus { border-color: var(--border-strong); }
+    .video-wrap {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .video-wrap video { width: 100%; max-height: 420px; border-radius: 14px; display: block; background: #000; }
 
     .skeleton {
-      height: 94px;
-      border-radius: var(--r-lg);
-      margin-bottom: 10px;
+      height: 102px;
+      border-radius: 24px;
+      margin-bottom: 12px;
       border: 1px solid var(--border);
-      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.03) 75%);
       background-size: 200% 100%;
       animation: shimmer 1.2s ease-in-out infinite;
     }
     @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .empty { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-    .footer-sign { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 22px; font-weight: 600; }
-    .footer-sign a { color: var(--accent); text-decoration: none; }
+    .empty { text-align: center; padding: 38px 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="bg-mesh">
-    <div class="bg-orb bg-orb-1"></div>
-    <div class="bg-orb bg-orb-2"></div>
-    <div class="bg-orb bg-orb-3"></div>
+  <div class="ambient-glow">
+    <div class="glow-tl"></div>
+    <div class="glow-br"></div>
   </div>
-  <div class="bg-noise"></div>
   <div id="toast" class="toast"></div>
 
   <div class="app">
-    <div class="topbar-wrap">
-      <header id="topbar" class="topbar">
-        <div class="brand">
-          <div class="brand-mark">P</div>
-          <div>
-            <h1 class="brand-title">Prism</h1>
-            <div id="subStatus" class="brand-sub">Моя школа</div>
+
+    <!-- ЭКРАН ВХОДА -->
+    <section id="loginView" style="display:none;">
+      <div class="screen-head">
+        <h1 class="screen-title">Prism</h1>
+        <span style="font-size:12.5px; color:var(--muted); font-weight:600;">Моя школа</span>
+      </div>
+
+      <div class="glass-card" data-glass style="padding:18px;">
+        <p style="margin:0 0 14px; font-size:13px; color:var(--text-2); line-height:1.5;">
+          Вход без пароля от Госуслуг — настраивается один раз за 30 секунд прямо в Safari.
+        </p>
+
+        <div id="videoCard" class="video-wrap">
+          <div style="font-size:12px; font-weight:600; color:var(--muted); margin:0 0 8px 2px;">▶ Видео-инструкция</div>
+          <video src="guide.mp4" controls playsinline preload="metadata" onerror="document.getElementById('videoCard').style.display='none'"></video>
+        </div>
+
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-num">1</div>
+            <div style="font-size:14px; font-weight:700;">Скопируй скрипт входа</div>
           </div>
+          <p class="step-desc">Нажми кнопку ниже (на ПК её можно просто перетащить на панель закладок).</p>
+          <a id="bookmarkletBtn" href="#" data-glass="button" class="btn-white" style="display:flex; align-items:center; justify-content:center; text-decoration:none;" onclick="copyBookmarklet(event)">
+            Скопировать скрипт входа
+          </a>
         </div>
-        <button id="refreshBtn" class="btn btn-icon" onclick="refreshCurrent()" aria-label="Обновить">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
-          </svg>
-        </button>
-      </header>
-    </div>
 
-    <!-- LOGIN SCREEN -->
-    <section id="loginView" class="glass card" style="display:none; padding:18px;">
-      <h2 style="margin:0 0 6px; font-size:21px; font-weight:800; letter-spacing:-0.025em;">Вход в Prism</h2>
-      <p style="margin:0 0 14px; font-size:12.5px; color:var(--text-2); line-height:1.5;">
-        Без ввода пароля от Госуслуг — настраивается один раз за 30 секунд прямо в Safari.
-      </p>
-
-      <div id="videoCard" class="video-wrap">
-        <div style="font-size:12px; font-weight:600; color:var(--muted); margin:0 0 8px 2px;">▶ Видео-инструкция (25 сек)</div>
-        <video
-          src="guide.mp4"
-          controls
-          playsinline
-          preload="metadata"
-          onerror="document.getElementById('videoCard').style.display='none'"
-        ></video>
-      </div>
-
-      <div class="step-card">
-        <div class="step-head">
-          <div class="step-num">1</div>
-          <div style="font-size:14px; font-weight:700;">Скопируй кнопку входа</div>
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-num">2</div>
+            <div style="font-size:14px; font-weight:700;">Сохрани в закладки Safari</div>
+          </div>
+          <p class="step-desc" style="margin-bottom:0;">
+            1. Нажми <b>Поделиться → Добавить закладку → Сохранить</b>.<br>
+            2. Открой <b>Закладки</b> → <b>Изменить</b> → выбери эту закладку.<br>
+            3. Сотри адрес, <b>вставь скрипт</b> и нажми <b>Готово</b>.
+          </p>
         </div>
-        <p class="step-desc">
-          Нажми кнопку ниже — скрипт скопируется в буфер. <i>(На ПК эту кнопку можно просто перетащить на панель закладок.)</i>
-        </p>
-        <a id="bookmarkletBtn" href="#" class="btn btn-accent btn-full" onclick="copyBookmarklet(event)">
-          Скопировать скрипт входа
-        </a>
-      </div>
 
-      <div class="step-card">
-        <div class="step-head">
-          <div class="step-num">2</div>
-          <div style="font-size:14px; font-weight:700;">Сохрани в закладки Safari (один раз)</div>
+        <div class="step-card">
+          <div class="step-head">
+            <div class="step-num">3</div>
+            <div style="font-size:14px; font-weight:700;">Войди в дневник и нажми закладку</div>
+          </div>
+          <p class="step-desc">Открой официальный дневник, войди через Госуслуги и нажми созданную закладку <b>Prism</b>.</p>
+          <a class="btn-outline" data-glass="button" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">Открыть dnevnik.edurb.ru</a>
         </div>
-        <p class="step-desc" style="margin-bottom:0;">
-          1. Нажми внизу <b>Поделиться → Добавить закладку → Сохранить</b>.<br>
-          2. Открой <b>Закладки</b> (значок книжки) → <b>Изменить</b> → выбери эту закладку.<br>
-          3. Сотри старый адрес, <b>вставь скопированный скрипт</b> и нажми <b>Готово</b>.
-        </p>
-      </div>
 
-      <div class="step-card" style="margin-bottom:14px;">
-        <div class="step-head">
-          <div class="step-num">3</div>
-          <div style="font-size:14px; font-weight:700;">Открой дневник и нажми закладку</div>
+        <div class="step-card" style="margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Если открыл Prism с рабочего стола</div>
+          <button class="btn-outline" data-glass="button" onclick="pasteLoginFromClipboard()">Войти из буфера обмена</button>
         </div>
-        <p class="step-desc">
-          Войди на официальный сайт через Госуслуги, открой <b>Закладки</b> и нажми <b>Prism</b> — тебя сразу перекинет сюда уже авторизованным.
-        </p>
-        <a class="btn btn-full" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">
-          Открыть dnevnik.edurb.ru
-        </a>
+
+        <details style="font-size:12px; color:var(--muted);">
+          <summary style="cursor:pointer; font-weight:600; padding:4px 0;">Ввести токен вручную</summary>
+          <div style="margin-top:10px;">
+            <input id="manualToken" class="input" placeholder="aupd_token" />
+            <input id="manualId" class="input" placeholder="active_student (числовой ID)" inputmode="numeric" />
+            <button class="btn-white" style="width:100%;" onclick="manualLogin()">Сохранить и войти</button>
+          </div>
+        </details>
       </div>
 
-      <div class="step-card" style="margin-bottom:12px;">
-        <div style="font-size:13px; font-weight:700; margin-bottom:5px;">Если открыл Prism с иконки на экране «Домой»</div>
-        <p class="step-desc">После нажатия закладки в Safari ссылка входа уже в буфере — просто нажми ниже.</p>
-        <button class="btn btn-soft btn-full" onclick="pasteLoginFromClipboard()">Войти из буфера обмена</button>
-      </div>
-
-      <details style="font-size:12px; color:var(--muted);">
-        <summary style="cursor:pointer; font-weight:600; padding:4px 0;">Ввести токен вручную (для теста)</summary>
-        <div style="margin-top:10px;">
-          <input id="manualToken" class="input" placeholder="aupd_token" />
-          <input id="manualId" class="input" placeholder="active_student (числовой ID)" inputmode="numeric" />
-          <button class="btn btn-full" onclick="manualLogin()">Сохранить и войти</button>
+      <a class="glass-card author-card" data-glass style="margin-top:12px;" href="https://t.me/krevlo" target="_blank" rel="noopener">
+        <div>
+          <div style="font-size:12px; color:var(--muted); font-weight:600;">by Immortal</div>
+          <div style="font-size:14px; font-weight:700; margin-top:2px;">telegram @krevlo</div>
         </div>
-      </details>
-
-      <div class="footer-sign">
-        by Immortal • Telegram <a href="https://t.me/krevlo" target="_blank" rel="noopener">@krevlo</a>
-      </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+      </a>
     </section>
 
     <!-- TAB 1: УРОКИ -->
     <section id="tab-schedule" class="tab-view">
-      <div id="dayHero" class="glass day-hero"></div>
-
-      <div class="quick-row">
-        <button class="quick-pill" onclick="openRadarSheet()">
-          <span class="quick-pill-left">
-            <span class="quick-icon" style="background:rgba(255,94,108,0.14); color:var(--red);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-4"/></svg>
-            </span>
-            Радар
-          </span>
-          <span id="radarBadge" class="quick-count">0</span>
-        </button>
-        <button class="quick-pill" onclick="openAttendanceSheet()">
-          <span class="quick-pill-left">
-            <span class="quick-icon" style="background:rgba(var(--accent-rgb),0.15); color:var(--accent);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </span>
-            Посещаемость
-          </span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-      </div>
-
-      <div class="week-bar">
-        <button class="btn btn-icon" onclick="shiftWeek(-7)" aria-label="Прошлая неделя">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="weekLabel" class="week-title">Неделя</span>
-          <button id="todayBtn" class="btn btn-soft" style="height:28px; padding:0 11px; font-size:11px; border-radius:99px;" onclick="goToday()">Сегодня</button>
+      <header class="screen-head">
+        <h1 class="screen-title">Уроки</h1>
+        <div class="head-actions">
+          <button id="radarHeadBtn" class="head-pill icon-only" data-glass="button" onclick="openRadarSheet()" aria-label="Радар контрольных">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 12l5.5-5.5"/></svg>
+          </button>
+          <button class="head-pill att-pill" data-glass="button" onclick="openAttendanceSheet()" aria-label="Посещаемость">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18M9.5 13.5l5 5M14.5 13.5l-5 5"/></svg>
+            <span id="attHeadCount">0</span>
+          </button>
+          <button class="head-pill sync-pill" data-glass="button" data-sync-btn onclick="refreshCurrent()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span data-sync-time>—:—</span>
+          </button>
         </div>
-        <button class="btn btn-icon" onclick="shiftWeek(7)" aria-label="Следующая неделя">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </header>
+
+      <div class="week-row">
+        <button class="week-arrow" data-glass="button" onclick="shiftWeek(-7)" aria-label="Прошлая неделя">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="week-center" onclick="goToday()" title="Нажать — перейти на сегодня">
+          <div id="weekRange" class="week-range">—</div>
+          <div id="weekDayName" class="week-dayname">—</div>
+        </div>
+        <button class="week-arrow" data-glass="button" onclick="shiftWeek(7)" aria-label="Следующая неделя">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
 
-      <div id="dayStrip" class="day-strip"></div>
+      <!-- 6 фиксированных кнопок дней, чтобы Liquid Glass капля-лупа плавно скользила без пересборки DOM -->
+      <div id="dayStrip" class="day-strip" role="tablist" aria-label="Дни недели">
+        <button type="button" class="day-card" role="tab" onclick="selectDayIdx(0)"><span class="dow">Пн</span><span class="dom">—</span></button>
+        <button type="button" class="day-card" role="tab" onclick="selectDayIdx(1)"><span class="dow">Вт</span><span class="dom">—</span></button>
+        <button type="button" class="day-card" role="tab" onclick="selectDayIdx(2)"><span class="dow">Ср</span><span class="dom">—</span></button>
+        <button type="button" class="day-card" role="tab" onclick="selectDayIdx(3)"><span class="dow">Чт</span><span class="dom">—</span></button>
+        <button type="button" class="day-card" role="tab" onclick="selectDayIdx(4)"><span class="dow">Пт</span><span class="dom">—</span></button>
+        <button type="button" class="day-card" role="tab" onclick="selectDayIdx(5)"><span class="dow">Сб</span><span class="dom">—</span></button>
+      </div>
+
       <div id="scheduleList"></div>
     </section>
 
     <!-- TAB 2: ОЦЕНКИ -->
     <section id="tab-marks" class="tab-view">
-      <div class="glass gpa-hero">
-        <div class="gpa-hero-top">
-          <div>
-            <div style="font-size:11.5px; font-weight:600; color:var(--muted);">Средний балл</div>
-            <div id="overallGpa" class="gpa-big">—</div>
-            <div id="overallCount" class="gpa-meta">Загрузка...</div>
-          </div>
-          <div class="gpa-ring">
-            <svg viewBox="0 0 60 60">
-              <circle class="track" cx="30" cy="30" r="26"></circle>
-              <circle id="gpaRingFill" class="fill" cx="30" cy="30" r="26"></circle>
-            </svg>
-            <div id="gpaRingText" class="gpa-ring-label">—</div>
-          </div>
+      <header class="screen-head">
+        <h1 class="screen-title">Оценки</h1>
+        <div class="head-actions">
+          <button class="head-pill sync-pill" data-glass="button" data-sync-btn onclick="refreshCurrent()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span data-sync-time>—:—</span>
+          </button>
         </div>
-        <div id="distWrap" class="dist-wrap" style="display:none;">
-          <div id="distBar" class="dist-bar"></div>
-          <div id="distLegend" class="dist-legend"></div>
-        </div>
-      </div>
+      </header>
 
-      <div id="marksModeSeg" class="segmented" style="--cols:2; --idx:0;">
-        <div class="segmented-thumb"></div>
-        <button class="active" onclick="setMarksMode('subjects')">Предметы</button>
-        <button onclick="setMarksMode('feed')">Лента</button>
+      <div class="glass-card gpa-card" data-glass>
+        <div>
+          <div id="gpaPeriodLabel" class="gpa-period">Аттестационный период</div>
+          <div id="overallGpa" class="gpa-value">—</div>
+        </div>
+        <div class="gpa-right">
+          <div id="overallCount" class="gpa-total">0</div>
+          <div id="overallCountLbl" class="gpa-total-lbl">оценок</div>
+        </div>
       </div>
 
       <div id="periodPills" class="pills-row"></div>
+
+      <div class="marks-controls">
+        <div id="marksModeSeg" class="seg-glass" data-glass="tabs" role="tablist">
+          <button type="button" class="active" role="tab" aria-selected="true" onclick="setMarksMode('subjects')">Предметы</button>
+          <button type="button" role="tab" aria-selected="false" onclick="setMarksMode('new')">Новые</button>
+          <button type="button" role="tab" aria-selected="false" onclick="setMarksMode('finals')">Итоги</button>
+        </div>
+        <button id="sortBtn" class="sort-pill" data-glass="button" onclick="cycleSort()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg>
+          <span id="sortLabel">5→2</span>
+        </button>
+      </div>
+
       <div id="marksContent"></div>
     </section>
 
     <!-- TAB 3: ПРОФИЛЬ -->
     <section id="tab-profile" class="tab-view">
-      <div class="glass prof-hero">
-        <div class="prof-avatar">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <header class="screen-head">
+        <h1 class="screen-title">Профиль</h1>
+        <div class="head-actions">
+          <button class="head-pill sync-pill" data-glass="button" data-sync-btn onclick="refreshCurrent()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            <span data-sync-time>—:—</span>
+          </button>
         </div>
-        <div style="min-width:0; flex:1;">
-          <div style="font-size:16px; font-weight:800; letter-spacing:-0.02em;">Ученик Prism</div>
-          <div id="profHeroId" style="font-size:12px; color:var(--muted); font-weight:600; margin-top:2px;">ID —</div>
-          <div id="profHeroStats" class="prof-stats"></div>
+      </header>
+
+      <div class="glass-card prof-card" data-glass>
+        <div class="prof-kicker">Моя школа</div>
+        <div id="profAccountTitle" class="prof-acc-title">Аккаунт подключён</div>
+        <div class="prof-btn-row">
+          <button class="btn-white" data-glass="button" onclick="openReauthSheet()">Обновить вход</button>
+          <button class="btn-logout" data-glass="button" onclick="logout()">Выйти</button>
         </div>
       </div>
 
-      <div class="pixel-section-title">Внешний вид и расчёты</div>
-      <div class="pixel-group">
-        <div class="pixel-tile">
-          <div>
-            <div class="pixel-title">Акцентный цвет</div>
-            <div class="pixel-desc">Подсветка интерфейса и стекла</div>
-          </div>
-          <div id="accentSwatches" class="swatches"></div>
+      <div class="glass-card prof-card" data-glass>
+        <div class="toggle-row">
+          <label for="notifyInput" style="cursor:pointer; flex:1;">
+            <div style="font-size:16px; font-weight:700;">Уведомления об оценках</div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Подсвечивать новые при обновлении</div>
+          </label>
+          <label data-glass="switch"><input type="checkbox" id="notifyInput" onchange="toggleNotifyPref(this.checked)"></label>
         </div>
-
-        <div class="pixel-tile" style="flex-direction:column; align-items:stretch; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <div class="pixel-title">Порог пятёрки</div>
-              <div class="pixel-desc">Для прогноза итога и калькулятора</div>
-            </div>
-            <span id="targetValueLabel" style="font-size:14px; font-weight:800; color:var(--accent);">4.50</span>
-          </div>
-          <div id="targetSeg" class="segmented" style="--cols:3; --idx:0; margin-bottom:0;">
-            <div class="segmented-thumb"></div>
-            <button onclick="setTarget(4.50)">4.50</button>
-            <button onclick="setTarget(4.60)">4.60</button>
-            <button onclick="setTarget(4.65)">4.65</button>
-          </div>
+        <div class="toggle-row">
+          <label for="soundInput" style="cursor:pointer; flex:1;">
+            <div style="font-size:16px; font-weight:700;">Звук капель</div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Отклик жидкого стекла при переключении</div>
+          </label>
+          <label data-glass="switch"><input type="checkbox" id="soundInput" onchange="toggleSoundPref(this.checked)"></label>
         </div>
       </div>
 
-      <div class="pixel-section-title">Аккаунт и данные</div>
-      <div class="pixel-group">
-        <div class="pixel-tile clickable" onclick="copyShareKey()">
-          <div>
-            <div class="pixel-title">Ключ сессии</div>
-            <div id="profStudentId" class="pixel-desc">—</div>
-          </div>
-          <span class="btn btn-soft" style="height:32px; padding:0 12px; font-size:11.5px;">Копировать</span>
+      <div class="glass-card prof-card extra-row" data-glass="button" onclick="openExtraSheet()">
+        <div class="extra-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="var(--bg)"/></svg>
         </div>
-
-        <div class="pixel-tile clickable" onclick="clearCache()">
-          <div>
-            <div class="pixel-title">Очистить локальный кэш</div>
-            <div class="pixel-desc">Перезагрузить уроки и оценки заново</div>
-          </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        <div style="flex:1; min-width:0; text-align:left;">
+          <div style="font-size:16px; font-weight:700;">Дополнительные функции</div>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Радар, ключ сессии, очистка кэша</div>
         </div>
-
-        <div class="pixel-tile clickable" onclick="logout()">
-          <div>
-            <div class="pixel-title" style="color:var(--red);">Выйти из аккаунта</div>
-            <div class="pixel-desc">Удалить сессию с этого устройства</div>
-          </div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
       </div>
 
-      <div class="footer-sign">
-        by Immortal • Telegram <a href="https://t.me/krevlo" target="_blank" rel="noopener">@krevlo</a>
+      <div class="glass-card prof-card" data-glass>
+        <div class="prof-kicker" style="margin-bottom:0;">Цвет свечения</div>
+        <div id="glowGrid" class="glow-grid"></div>
+      </div>
+
+      <div class="glass-card prof-card" data-glass>
+        <div class="prof-kicker" style="margin-bottom:0;">Порог для пятёрки</div>
+        <div id="thresholdGrid" class="threshold-grid"></div>
+      </div>
+
+      <div class="glass-card author-card" data-glass style="cursor:pointer;" onclick="openTelegram()">
+        <div>
+          <div style="font-size:12px; color:var(--muted); font-weight:600;">by Immortal</div>
+          <div style="font-size:15px; font-weight:700; margin-top:3px;">telegram @krevlo</div>
+        </div>
+        <button class="head-pill icon-only" data-glass="button" style="width:36px; height:36px;" onclick="event.stopPropagation(); copyTg()" aria-label="Скопировать @krevlo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
       </div>
     </section>
   </div>
 
-  <!-- FLOATING 3-TAB DOCK -->
+  <!-- НИЖНИЙ ПЛАВАЮЩИЙ ДОК НА MILLKIVEY/LIQUID-GLASS -->
   <div id="dockWrap" class="dock-wrap" style="display:none;">
-    <nav id="dock" class="dock" style="--idx:0;">
-      <div class="dock-indicator"></div>
-      <button class="dock-btn active" data-tab="schedule" onclick="switchTab('schedule')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Уроки
+    <nav id="dock" class="dock" data-glass="tabs" role="tablist" aria-label="Навигация">
+      <button type="button" class="dock-btn active" role="tab" aria-selected="true" data-tab="schedule" onclick="switchTab('schedule')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>
+        <span>Уроки</span>
       </button>
-      <button class="dock-btn" data-tab="marks" onclick="switchTab('marks')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15l3.5-4.5 3.5 3L18.5 7"/></svg>
-        Оценки
+      <button type="button" class="dock-btn" role="tab" aria-selected="false" data-tab="marks" onclick="switchTab('marks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>
+        <span>Оценки</span>
       </button>
-      <button class="dock-btn" data-tab="profile" onclick="switchTab('profile')">
+      <button type="button" class="dock-btn" role="tab" aria-selected="false" data-tab="profile" onclick="switchTab('profile')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-        Профиль
+        <span>Профиль</span>
       </button>
     </nav>
   </div>
 
-  <!-- DRAGGABLE BOTTOM SHEET -->
+  <!-- ВЫДВИЖНАЯ ШТОРКА -->
   <div id="sheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
     <div id="sheetBox" class="sheet">
       <div class="sheet-handle-zone"><div class="sheet-handle"></div></div>
@@ -1411,29 +1136,35 @@
     </div>
   </div>
 
+  <!-- Локальная библиотека millkivey/liquid-glass + авто-фолбэк на CDN -->
+  <script src="liquid-glass.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/millkivey/liquid-glass@1/dist/liquid-glass.min.js';s.onload=function(){window.initLiquidGlassExtras&&window.initLiquidGlassExtras();};document.head.appendChild(s);"></script>
+
   <script>
     const PROXY_URL = 'https://functions.yandexcloud.net/d4ebbgok6gjcgea07u35';
     const API_PREFIX = '/api/family/web/v1';
     const BOOKMARKLET_CODE = "javascript:(()=>{const g=n=>document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith(n+'='))?.slice(n.length+1);const t=g('aupd_token'),i=g('active_student');if(!t||!i)return alert('Сначала войди на dnevnik.edurb.ru через Госуслуги');const u='https://immortal6220.github.io/Prism-web/#token='+encodeURIComponent(t)+'&id='+encodeURIComponent(i);navigator.clipboard?.writeText(u).catch(()=>{});setTimeout(()=>location.href=u,80);})();";
 
-    const ACCENTS = [
-      { id: 'ice',    hex: '#7da8ff', rgb: '125, 168, 255', rgb2: '112, 134, 255', fg: '#050608' },
-      { id: 'silver', hex: '#e8edf7', rgb: '232, 237, 247', rgb2: '150, 170, 210', fg: '#050608' },
-      { id: 'mint',   hex: '#38d996', rgb: '56, 217, 150',  rgb2: '68, 185, 220',  fg: '#050608' },
-      { id: 'amber',  hex: '#f5b44c', rgb: '245, 180, 76',  rgb2: '240, 128, 86',  fg: '#050608' },
-      { id: 'coral',  hex: '#ff6b7a', rgb: '255, 107, 122', rgb2: '220, 104, 188', fg: '#050608' }
+    const GLOWS = [
+      { id: 'ice',     label: 'Лёд',     hex: '#4ac4f3', rgb: '74, 196, 243' },
+      { id: 'mint',    label: 'Мята',    hex: '#3ad997', rgb: '58, 217, 151' },
+      { id: 'neon',    label: 'Неон',    hex: '#a78bfa', rgb: '167, 139, 250' },
+      { id: 'quartz',  label: 'Кварц',   hex: '#f472b6', rgb: '244, 114, 182' },
+      { id: 'crystal', label: 'Хрусталь',hex: '#f2f4f8', rgb: '235, 240, 255' }
     ];
-
-    const SUBJ_PALETTE = ['#63a4ff', '#38d996', '#a78bfa', '#f5b44c', '#ff758f', '#38bdf8', '#fb923c', '#4ade80'];
 
     const state = {
       token: localStorage.getItem('prism_token') || '',
       studentId: localStorage.getItem('prism_student_id') || '',
       targetFive: parseFloat(localStorage.getItem('prism_target_five') || '4.50'),
-      accentId: localStorage.getItem('prism_accent') || 'ice',
+      glowId: localStorage.getItem('prism_glow') || 'crystal',
+      notifyNew: localStorage.getItem('prism_notify_new') !== 'false',
+      soundOn: localStorage.getItem('prism_sound') === 'true',
+      lastSync: localStorage.getItem('prism_last_sync') || '',
       activeTab: 'schedule',
       marksMode: 'subjects',
+      marksSort: 'desc',
       selectedDate: toIso(new Date()),
+      weekDates: [],
       selectedPeriod: null,
       periodsList: [],
       subjects: JSON.parse(localStorage.getItem('prism_cache_subjects') || '[]'),
@@ -1441,12 +1172,11 @@
       hwDone: JSON.parse(localStorage.getItem('prism_hw_done') || '{}'),
       knownMarkKeys: new Set(JSON.parse(localStorage.getItem('prism_known_marks') || '[]')),
       newMarkKeys: new Set(),
-      attendance: [],
+      attendance: JSON.parse(localStorage.getItem('prism_cache_att') || '[]'),
       attendanceLoaded: false,
       simMarks: [],
       simWeight: 1,
-      activeSubjectIdx: -1,
-      lastGpaVal: 0
+      activeSubjectIdx: -1
     };
 
     const POST_FACTUM_RE = /(работа\s+над\s+ошибками|разбор\s+(контрольн|проверочн|самостоятельн|теста|диктанта|сочинения|работы)|анализ\s+(контрольн|проверочн|самостоятельн|работы))/giu;
@@ -1465,6 +1195,38 @@
       ['Практическая', wordRe('практическ[а-яё]+\\s+работ[а-яё]*')]
     ];
 
+    /* ---------- LIQUID GLASS INTEGRATION ---------- */
+    let dayStripGlass = null;
+
+    function initLiquidGlassExtras() {
+      const LG = window.LiquidGlass;
+      if (!LG) return;
+      LG.config.sound = state.soundOn ? 0.45 : 0;
+
+      // Инициализируем ленту дней без внешней рамки (bar: false), но с живой перетаскиваемой каплей-лупой
+      const strip = document.getElementById('dayStrip');
+      if (strip && !dayStripGlass && !LG.glass.get(strip)) {
+        dayStripGlass = LG.glass(strip, {
+          type: 'tabs',
+          bar: false,
+          drop: { kind: 'loupe', zoom: 1.12, rainbow: 1.0, grow: 0.14 }
+        });
+      }
+      refreshGlassIn(document);
+    }
+    window.initLiquidGlassExtras = initLiquidGlassExtras;
+
+    function refreshGlassIn(root = document) {
+      const LG = window.LiquidGlass;
+      if (!LG || !root) return;
+      requestAnimationFrame(() => {
+        root.querySelectorAll('[data-glass], #dayStrip').forEach(el => {
+          const inst = LG.glass.get(el);
+          if (inst && typeof inst.refresh === 'function') inst.refresh();
+        });
+      });
+    }
+
     /* ---------- UTILS ---------- */
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1476,11 +1238,16 @@
       const [y, m, d] = iso.split('-').map(Number);
       return new Date(y, m - 1, d);
     }
-    function subjectColor(name) {
-      let h = 0;
-      const s = String(name || '');
-      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-      return SUBJ_PALETTE[Math.abs(h) % SUBJ_PALETTE.length];
+    function toMin(s) {
+      if (!s) return null;
+      const [h, m] = s.split(':').map(Number);
+      return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
+    }
+    function plural(n, forms) {
+      const n10 = n % 10, n100 = n % 100;
+      if (n10 === 1 && n100 !== 11) return forms[0];
+      if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+      return forms[2];
     }
     function formatHumanDate(iso) {
       if (!iso) return '';
@@ -1494,35 +1261,32 @@
       const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
       return `${d} ${months[(m || 1) - 1] || ''}`;
     }
-    function formatFullDayTitle(iso) {
-      const d = fromIso(iso);
-      const dows = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
-      const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-      return `${dows[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
-    }
-    function plural(n, forms) {
-      const n10 = n % 10, n100 = n % 100;
-      if (n10 === 1 && n100 !== 11) return forms[0];
-      if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
-      return forms[2];
-    }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2500);
     }
-    function applyAccent(id) {
-      const a = ACCENTS.find(x => x.id === id) || ACCENTS[0];
-      state.accentId = a.id;
-      localStorage.setItem('prism_accent', a.id);
-      const r = document.documentElement.style;
-      r.setProperty('--accent', a.hex);
-      r.setProperty('--accent-rgb', a.rgb);
-      r.setProperty('--accent-2-rgb', a.rgb2);
-      r.setProperty('--accent-fg', a.fg);
-      renderSwatches();
+    function markSyncNow() {
+      const d = new Date();
+      const t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      state.lastSync = t;
+      localStorage.setItem('prism_last_sync', t);
+      updateSyncLabels();
+    }
+    function updateSyncLabels() {
+      document.querySelectorAll('[data-sync-time]').forEach(el => {
+        el.textContent = state.lastSync || '—:—';
+      });
+    }
+    function applyGlow(id) {
+      const g = GLOWS.find(x => x.id === id) || GLOWS[4];
+      state.glowId = g.id;
+      localStorage.setItem('prism_glow', g.id);
+      document.documentElement.style.setProperty('--glow-rgb', g.rgb);
+      document.documentElement.style.setProperty('--glow-hex', g.hex);
+      renderGlowGrid();
     }
     function detectControlHint(topic = '', homework = '', controlForm = '') {
       const combined = [controlForm, topic, homework].filter(s => s && s.trim()).join(' • ');
@@ -1554,28 +1318,8 @@
     function markUniqueKey(m, subjName) {
       return m.id > 0 ? `id_${m.id}` : `${m.date}_${subjName}_${m.value}_${m.weight}`;
     }
-    function hwKey(dateIso, lesson) {
-      return `${dateIso}|${lesson.number}|${(lesson.subjectName || '').toLowerCase()}`;
-    }
-    function animateGpaNumber(el, target) {
-      cancelAnimationFrame(animateGpaNumber._raf);
-      if (!target || target <= 0) {
-        el.textContent = '—';
-        state.lastGpaVal = 0;
-        return;
-      }
-      const from = state.lastGpaVal || Math.max(0, target - 0.6);
-      const start = performance.now();
-      const dur = 460;
-      const step = (now) => {
-        const t = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const cur = from + (target - from) * eased;
-        el.textContent = cur.toFixed(2);
-        if (t < 1) animateGpaNumber._raf = requestAnimationFrame(step);
-        else state.lastGpaVal = target;
-      };
-      animateGpaNumber._raf = requestAnimationFrame(step);
+    function hwKey(dateIso, l) {
+      return `${dateIso}|${l.number}|${(l.subjectName || '').toLowerCase()}`;
     }
 
     async function apiGet(endpoint, query = {}) {
@@ -1591,7 +1335,7 @@
         }
       });
       if (resp.status === 401 || resp.status === 403) {
-        const err = new Error('Сессия истекла — нажми закладку Prism на сайте дневника');
+        const err = new Error('Сессия истекла — обнови вход');
         err.authExpired = true;
         throw err;
       }
@@ -1599,36 +1343,30 @@
       return resp.json();
     }
 
-    /* ---------- AUTH & BOOKMARKLET ---------- */
+    /* ---------- AUTH ---------- */
     function setupBookmarkletBtn() {
       const btn = document.getElementById('bookmarkletBtn');
       if (btn) btn.setAttribute('href', BOOKMARKLET_CODE);
     }
-    async function copyBookmarklet(e) {
-      if (e) e.preventDefault();
-      let copied = false;
+    async function copyText(str) {
       try {
-        await navigator.clipboard.writeText(BOOKMARKLET_CODE);
-        copied = true;
+        await navigator.clipboard.writeText(str);
+        return true;
       } catch {
         const ta = document.createElement('textarea');
-        ta.value = BOOKMARKLET_CODE;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
+        ta.value = str;
+        ta.style.cssText = 'position:fixed;opacity:0';
         document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try { copied = document.execCommand('copy'); } catch {}
+        ta.focus(); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
         document.body.removeChild(ta);
+        return ok;
       }
-      if (copied) {
-        const btn = document.getElementById('bookmarkletBtn');
-        btn.textContent = '✓ Скрипт скопирован';
-        toast('Скрипт скопирован — вставь его в адрес закладки');
-        setTimeout(() => { btn.textContent = 'Скопировать скрипт входа'; }, 2400);
-      } else {
-        toast('Не удалось скопировать — попробуй ещё раз');
-      }
+    }
+    async function copyBookmarklet(e) {
+      if (e) e.preventDefault();
+      toast((await copyText(BOOKMARKLET_CODE)) ? 'Скрипт скопирован — вставь в адрес закладки' : 'Не удалось скопировать');
     }
     function parseHashAuth(hashStr) {
       const raw = (hashStr || '').replace(/^#/, '');
@@ -1660,12 +1398,13 @@
         const text = (await navigator.clipboard.readText()).trim();
         const idx = text.indexOf('#');
         if (parseHashAuth(idx >= 0 ? text.slice(idx + 1) : text)) {
+          closeSheet();
           initApp();
           return;
         }
         toast('В буфере нет ключа входа');
       } catch {
-        toast('Разреши вставку или войди вручную');
+        toast('Разреши доступ к буферу обмена');
       }
     }
     function manualLogin() {
@@ -1677,25 +1416,21 @@
     }
     function copyShareKey() {
       const url = `${location.origin}${location.pathname}#token=${encodeURIComponent(state.token)}&id=${encodeURIComponent(state.studentId)}`;
-      navigator.clipboard?.writeText(url).then(() => toast('Ключ скопирован в буфер'));
+      copyText(url).then(ok => toast(ok ? 'Ключ сессии скопирован' : 'Ошибка копирования'));
     }
     function clearCache() {
-      localStorage.removeItem('prism_cache_subjects');
-      localStorage.removeItem('prism_cache_schedule');
-      state.subjects = [];
-      state.scheduleCache = {};
-      state.attendance = [];
-      state.attendanceLoaded = false;
-      toast('Кэш очищен — обновляю данные');
-      loadMarks(false);
+      ['prism_cache_subjects','prism_cache_schedule','prism_cache_att'].forEach(k => localStorage.removeItem(k));
+      state.subjects = []; state.scheduleCache = {}; state.attendance = []; state.attendanceLoaded = false;
+      closeSheet();
+      toast('Кэш очищен — загружаю заново');
       loadSchedule(true);
+      loadMarks(false);
     }
     function logout() {
       if (!confirm('Выйти из аккаунта Prism?')) return;
-      ['prism_token','prism_student_id','prism_cache_subjects','prism_cache_schedule','prism_known_marks'].forEach(k => localStorage.removeItem(k));
+      ['prism_token','prism_student_id','prism_cache_subjects','prism_cache_schedule','prism_cache_att','prism_known_marks'].forEach(k => localStorage.removeItem(k));
       state.token = ''; state.studentId = '';
-      state.subjects = []; state.scheduleCache = {};
-      state.attendance = []; state.attendanceLoaded = false;
+      state.subjects = []; state.scheduleCache = {}; state.attendance = []; state.attendanceLoaded = false;
       initApp();
     }
 
@@ -1704,7 +1439,6 @@
       const payload = base?.payload;
       const extraList = extra?.payload;
       if (!Array.isArray(payload) || !Array.isArray(extraList) || !extraList.length) return base;
-
       const knownIds = new Set();
       const byName = new Map();
       for (const s of payload) {
@@ -1784,26 +1518,12 @@
         const n = parseInt(String(m.value).trim(), 10);
         if (n >= 1 && n <= 5) {
           const wt = Number(m.weight || 1);
-          sum += n * wt;
-          w += wt;
+          sum += n * wt; w += wt;
         }
       }
       if (w > 0) return sum / w;
       const p = parseFloat(String(fallbackAvg).replace(',', '.'));
       return p > 0 ? p : 0;
-    }
-
-    function neededFives(marks) {
-      let sum = 0, w = 0;
-      for (const m of marks) {
-        const n = parseInt(String(m.value).trim(), 10);
-        if (n >= 1 && n <= 5) { sum += n * Number(m.weight || 1); w += Number(m.weight || 1); }
-      }
-      if (!w) return 0;
-      if (sum / w >= state.targetFive) return 0;
-      let f = 0;
-      while ((sum + f * 5) / (w + f) < state.targetFive && f < 25) f++;
-      return f;
     }
 
     function getSubjectPeriodData(s, periodTitle) {
@@ -1824,11 +1544,7 @@
           const now = new Date();
           const startYear = now.getMonth() + 1 >= 8 ? now.getFullYear() : now.getFullYear() - 1;
           const future = new Date(now.getTime() + 30 * 86400000);
-          const extra = await apiGet('marks', {
-            student_id: state.studentId,
-            from: `${startYear}-09-01`,
-            to: toIso(future)
-          });
+          const extra = await apiGet('marks', { student_id: state.studentId, from: `${startYear}-09-01`, to: toIso(future) });
           merged = mergeExtraMarks(base, extra);
         } catch {}
 
@@ -1836,7 +1552,7 @@
         const allKeys = new Set();
         parsed.forEach(s => s.periods.forEach(p => p.marks.forEach(m => allKeys.add(markUniqueKey(m, s.subjectName)))));
 
-        if (state.knownMarkKeys.size > 0) {
+        if (state.notifyNew && state.knownMarkKeys.size > 0) {
           const fresh = [...allKeys].filter(k => !state.knownMarkKeys.has(k));
           if (fresh.length) {
             fresh.forEach(k => state.newMarkKeys.add(k));
@@ -1845,11 +1561,10 @@
         }
         state.knownMarkKeys = allKeys;
         localStorage.setItem('prism_known_marks', JSON.stringify([...allKeys]));
-
         state.subjects = parsed;
         localStorage.setItem('prism_cache_subjects', JSON.stringify(state.subjects));
+        markSyncNow();
         if (state.activeTab === 'marks') renderMarks();
-        if (state.activeTab === 'profile') renderProfile();
         if (showToast) toast('Оценки обновлены');
       } catch (e) {
         toast(e.message);
@@ -1858,142 +1573,125 @@
 
     function setMarksMode(mode) {
       state.marksMode = mode;
+      const modes = ['subjects', 'new', 'finals'];
+      const idx = Math.max(0, modes.indexOf(mode));
       const seg = document.getElementById('marksModeSeg');
-      seg.style.setProperty('--idx', mode === 'subjects' ? 0 : 1);
-      seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', (i === 0 && mode === 'subjects') || (i === 1 && mode === 'feed')));
+      seg.querySelectorAll('button').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+        b.setAttribute('aria-selected', String(i === idx));
+      });
+      document.getElementById('sortBtn').style.display = mode === 'new' ? 'none' : 'inline-flex';
+      renderMarks();
+    }
+
+    function cycleSort() {
+      const order = ['desc', 'asc', 'alpha'];
+      const labels = { desc: '5→2', asc: '2→5', alpha: 'А→Я' };
+      state.marksSort = order[(order.indexOf(state.marksSort) + 1) % order.length];
+      document.getElementById('sortLabel').textContent = labels[state.marksSort];
       renderMarks();
     }
 
     function renderMarks() {
       const periodsSet = new Set();
       state.subjects.forEach(s => s.periods.forEach(p => periodsSet.add(p.title)));
-      const periods = ['Все', ...Array.from(periodsSet)];
+      const periods = [...Array.from(periodsSet), 'Все'];
       state.periodsList = periods;
       if (!state.selectedPeriod || !periods.includes(state.selectedPeriod)) {
-        state.selectedPeriod = periods.length > 1 ? periods[periods.length - 1] : 'Все';
+        state.selectedPeriod = periods.length > 1 ? periods[periods.length - 2] : 'Все';
       }
 
       document.getElementById('periodPills').innerHTML = periods.map((p, i) =>
-        `<button class="pill ${p === state.selectedPeriod ? 'active' : ''}" onclick="selectPeriodByIdx(${i})">${esc(p)}</button>`
+        `<button class="period-pill ${p === state.selectedPeriod ? 'active' : ''}" onclick="selectPeriodByIdx(${i})">${esc(p)}</button>`
       ).join('');
 
       let totalSum = 0, totalW = 0, totalMarks = 0;
-      const counts = { 5: 0, 4: 0, 3: 0, 2: 0 };
       const feedItems = [];
 
-      const subjectsHtml = state.subjects.map((s, idx) => {
-        const { marks, avg, fixed } = getSubjectPeriodData(s, state.selectedPeriod);
-        marks.forEach(m => {
+      const rows = state.subjects.map((s, idx) => {
+        const data = getSubjectPeriodData(s, state.selectedPeriod);
+        data.marks.forEach(m => {
           const n = parseInt(m.value, 10);
-          if (n >= 1 && n <= 5) {
-            totalSum += n * m.weight;
-            totalW += m.weight;
-            totalMarks++;
-            counts[n <= 2 ? 2 : n]++;
-          }
+          if (n >= 1 && n <= 5) { totalSum += n * m.weight; totalW += m.weight; totalMarks++; }
           feedItems.push({ ...m, subjectName: s.subjectName, subjectIdx: idx, isNew: state.newMarkKeys.has(markUniqueKey(m, s.subjectName)) });
         });
-
-        const avgStr = avg > 0 ? avg.toFixed(2) : '—';
-        const proj = fixed || (avg >= state.targetFive ? '5' : avg >= 3.5 ? '4' : avg >= 2.5 ? '3' : avg > 0 ? '2' : '');
-        const marksHtml = marks.length
-          ? marks.map(m => {
-              const isNew = state.newMarkKeys.has(markUniqueKey(m, s.subjectName));
-              return `<span class="mark-chip ${markClass(m.value)} ${isNew ? 'm-new' : ''}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>`;
-            }).join('')
-          : `<span style="font-size:12px; color:var(--muted);">Нет оценок</span>`;
-
-        const fillPct = avg > 0 ? Math.min(100, Math.max(8, (avg / 5) * 100)) : 0;
-        const need = neededFives(marks);
-        let hintText = '';
-        if (avg >= state.targetFive) hintText = 'Идёт на 5';
-        else if (need > 0 && need < 25) hintText = `+${need}×«5» до 5`;
-        else if (avg > 0) hintText = 'Открой калькулятор';
-
-        return `
-          <div class="glass card card-interactive anim-card" style="--i:${idx}" onclick="openSubjectSheet(${idx})">
-            <div class="subj-top">
-              <div style="display:flex; align-items:center; gap:9px; min-width:0;">
-                <span style="width:8px; height:8px; border-radius:50%; background:${subjectColor(s.subjectName)}; flex-shrink:0;"></span>
-                <div class="subj-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(s.subjectName)}</div>
-              </div>
-              <div class="subj-right">
-                ${proj ? `<span class="subj-proj ${markClass(proj)}">${fixed ? 'Итог ' : '≈ '}${esc(proj)}</span>` : ''}
-                <span class="subj-avg" style="color:${avgColor(avg)}">${avgStr}</span>
-              </div>
-            </div>
-            <div class="marks-wrap">${marksHtml}</div>
-            ${avg > 0 ? `
-              <div class="subj-foot">
-                <div class="subj-meter">
-                  <div class="subj-meter-fill" style="width:${fillPct.toFixed(1)}%; background:${avgColor(avg)};"></div>
-                </div>
-                <span class="subj-hint" style="${avg >= state.targetFive ? 'color:var(--green);' : ''}">${esc(hintText)}</span>
-              </div>` : ''}
-          </div>`;
-      }).join('');
+        return { s, idx, ...data };
+      });
 
       const overall = totalW > 0 ? totalSum / totalW : 0;
+      document.getElementById('gpaPeriodLabel').textContent = state.selectedPeriod === 'Все' ? 'Все периоды' : state.selectedPeriod;
       const gpaEl = document.getElementById('overallGpa');
+      gpaEl.textContent = overall > 0 ? overall.toFixed(2) : '—';
       gpaEl.style.color = avgColor(overall);
-      animateGpaNumber(gpaEl, overall);
-      document.getElementById('overallCount').textContent = `${totalMarks} ${plural(totalMarks, ['оценка','оценки','оценок'])} • ${state.selectedPeriod}`;
+      document.getElementById('overallCount').textContent = totalMarks;
+      document.getElementById('overallCountLbl').textContent = plural(totalMarks, ['оценка','оценки','оценок']);
 
-      const pct = overall > 0 ? Math.min(1, overall / 5) : 0;
-      const ring = document.getElementById('gpaRingFill');
-      ring.style.strokeDashoffset = (163.36 * (1 - pct)).toFixed(2);
-      ring.style.stroke = avgColor(overall);
-      document.getElementById('gpaRingText').textContent = overall > 0 ? `${Math.round(pct * 100)}%` : '—';
+      const sorted = [...rows].sort((a, b) => {
+        if (state.marksSort === 'alpha') return a.s.subjectName.localeCompare(b.s.subjectName, 'ru');
+        if (state.marksSort === 'asc') {
+          if (a.avg === 0 && b.avg === 0) return a.s.subjectName.localeCompare(b.s.subjectName, 'ru');
+          if (a.avg === 0) return 1;
+          if (b.avg === 0) return -1;
+          return a.avg - b.avg;
+        }
+        return (b.avg - a.avg) || a.s.subjectName.localeCompare(b.s.subjectName, 'ru');
+      });
 
-      const distWrap = document.getElementById('distWrap');
-      if (totalMarks > 0) {
-        distWrap.style.display = 'block';
-        const defs = [
-          { k: 5, label: 'Пятёрки', color: 'var(--green)' },
-          { k: 4, label: 'Четвёрки', color: 'var(--blue)' },
-          { k: 3, label: 'Тройки', color: 'var(--amber)' },
-          { k: 2, label: 'Двойки', color: 'var(--red)' }
-        ];
-        document.getElementById('distBar').innerHTML = defs
-          .filter(d => counts[d.k] > 0)
-          .map(d => `<div class="dist-seg" style="width:${((counts[d.k] / totalMarks) * 100).toFixed(2)}%; background:${d.color};"></div>`)
-          .join('');
-        document.getElementById('distLegend').innerHTML = defs
-          .map(d => `<span class="dist-item"><span class="dist-dot" style="background:${d.color}"></span>${d.k}: ${counts[d.k]}</span>`)
-          .join('');
-      } else {
-        distWrap.style.display = 'none';
-      }
+      const container = document.getElementById('marksContent');
 
       if (state.marksMode === 'subjects') {
-        document.getElementById('marksContent').innerHTML = subjectsHtml || '<div class="glass card empty">Нет данных об оценках</div>';
-      } else {
+        container.innerHTML = sorted.length ? sorted.map((r, i) => {
+          const avgStr = r.avg > 0 ? r.avg.toFixed(2) : '—';
+          const marksHtml = r.marks.length
+            ? r.marks.map(m => {
+                const isNew = state.newMarkKeys.has(markUniqueKey(m, r.s.subjectName));
+                return `<span class="mark-chip ${markClass(m.value)} ${isNew ? 'm-new' : ''}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>`;
+              }).join('')
+            : `<span style="font-size:13px; color:var(--muted);">Нет оценок</span>`;
+          return `
+            <div class="glass-card subj-card anim-card" style="--i:${Math.min(i, 12)}" onclick="openSubjectSheet(${r.idx})">
+              <div class="subj-head">
+                <div class="subj-name">${esc(r.s.subjectName)}</div>
+                <div class="subj-avg" style="color:${avgColor(r.avg)}">${avgStr}</div>
+              </div>
+              <div class="marks-wrap">${marksHtml}</div>
+            </div>`;
+        }).join('') : '<div class="glass-card empty">Нет данных об оценках</div>';
+      } else if (state.marksMode === 'new') {
         feedItems.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id - a.id));
         if (!feedItems.length) {
-          document.getElementById('marksContent').innerHTML = '<div class="glass card empty">В этом периоде оценок пока нет</div>';
+          container.innerHTML = '<div class="glass-card empty">Оценок за выбранный период нет</div>';
           return;
         }
-        let lastDate = '';
-        let html = '';
-        let cIdx = 0;
+        let lastDate = '', html = '', cIdx = 0;
         for (const it of feedItems.slice(0, 80)) {
           if (it.date !== lastDate) {
             lastDate = it.date;
             html += `<div class="feed-date">${esc(formatHumanDate(it.date))}</div>`;
           }
           html += `
-            <div class="glass feed-row anim-card" style="--i:${Math.min(cIdx++, 14)}" onclick="openSubjectSheet(${it.subjectIdx})">
-              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                <span style="width:8px; height:8px; border-radius:50%; background:${subjectColor(it.subjectName)}; flex-shrink:0;"></span>
-                <div style="min-width:0;">
-                  <div style="font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(it.subjectName)}</div>
-                  <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(it.controlForm || 'Оценка')}${it.comment ? ' • ' + esc(it.comment) : ''}</div>
-                </div>
+            <div class="glass-card feed-card anim-card" style="--i:${Math.min(cIdx++, 14)}" onclick="openSubjectSheet(${it.subjectIdx})">
+              <div style="min-width:0;">
+                <div style="font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(it.subjectName)}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:3px;">${esc(it.controlForm || 'Оценка')}${it.comment ? ' • ' + esc(it.comment) : ''}</div>
               </div>
               <span class="mark-chip ${markClass(it.value)} ${it.isNew ? 'm-new' : ''}" style="flex-shrink:0;">${esc(it.value)}${it.weight > 1 ? `<sub>×${it.weight}</sub>` : ''}</span>
             </div>`;
         }
-        document.getElementById('marksContent').innerHTML = html;
+        container.innerHTML = html;
+      } else {
+        container.innerHTML = sorted.length ? sorted.map((r, i) => {
+          const proj = r.fixed || (r.avg >= state.targetFive ? '5' : r.avg >= 3.5 ? '4' : r.avg >= 2.5 ? '3' : r.avg > 0 ? '2' : '—');
+          const sub = r.fixed ? 'Итоговая выставлена' : (r.avg > 0 ? `Прогноз • ср. ${r.avg.toFixed(2)}` : 'Нет оценок');
+          return `
+            <div class="glass-card feed-card anim-card" style="--i:${Math.min(i, 12)}" onclick="openSubjectSheet(${r.idx})">
+              <div style="min-width:0;">
+                <div style="font-size:15.5px; font-weight:700;">${esc(r.s.subjectName)}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:3px;">${esc(sub)}</div>
+              </div>
+              <span class="mark-chip ${markClass(proj)}" style="min-width:38px; height:38px; font-size:16px;">${esc(proj)}</span>
+            </div>`;
+        }).join('') : '<div class="glass-card empty">Нет данных</div>';
       }
     }
 
@@ -2127,14 +1825,9 @@
 
       state.scheduleCache[dateIso] = lessons;
       localStorage.setItem('prism_cache_schedule', JSON.stringify(state.scheduleCache));
-      updateRadarBadge();
+      markSyncNow();
+      updateRadarHeaderState();
       return lessons;
-    }
-
-    function toMin(s) {
-      if (!s) return null;
-      const [h, m] = s.split(':').map(Number);
-      return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
     }
 
     function getLiveProgress(startTime, endTime) {
@@ -2144,61 +1837,70 @@
       const now = new Date();
       const cur = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
       if (cur < st || cur > en) return null;
-      return { pct: Math.min(100, Math.max(2, ((cur - st) / (en - st)) * 100)), left: Math.ceil(en - cur) };
+      return Math.min(100, Math.max(2, ((cur - st) / (en - st)) * 100));
     }
 
-    function renderDayHero(lessons) {
-      const el = document.getElementById('dayHero');
-      if (!el) return;
-      const list = lessons || [];
-      const hwLessons = list.filter(l => l.homework);
-      const hwTotal = hwLessons.length;
-      const hwDoneCount = hwLessons.filter(l => state.hwDone[hwKey(state.selectedDate, l)]).length;
-      const controlsCount = list.filter(l => l.controlHint).length;
+    function renderWeekStrip() {
+      const sel = fromIso(state.selectedDate);
+      const dow = (sel.getDay() + 6) % 7;
+      const mon = new Date(sel); mon.setDate(sel.getDate() - dow);
+      const sat = new Date(mon); sat.setDate(mon.getDate() + 5);
+      const months = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+      const dowsFull = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+      const todayIso = toIso(new Date());
 
-      let statusLine = list.length
-        ? `${list.length} ${plural(list.length, ['урок','урока','уроков'])}`
-        : 'Выходной или уроков нет';
+      const rangeText = mon.getMonth() === sat.getMonth()
+        ? `${mon.getDate()} – ${sat.getDate()} ${months[sat.getMonth()]}`
+        : `${mon.getDate()} ${months[mon.getMonth()]} – ${sat.getDate()} ${months[sat.getMonth()]}`;
 
-      if (list.length && list[0].startTime && list[list.length - 1].endTime) {
-        statusLine += ` • ${list[0].startTime} – ${list[list.length - 1].endTime}`;
-      }
-      if (controlsCount > 0) {
-        statusLine += ` • ⚡ ${controlsCount} контр.`;
-      }
+      document.getElementById('weekRange').textContent = rangeText;
+      document.getElementById('weekDayName').textContent = dowsFull[sel.getDay()];
 
-      if (state.selectedDate === toIso(new Date()) && list.length) {
-        const now = new Date();
-        const cur = now.getHours() * 60 + now.getMinutes();
-        const active = list.find(l => {
-          const st = toMin(l.startTime), en = toMin(l.endTime);
-          return st != null && en != null && cur >= st && cur <= en;
-        });
-        const next = list.find(l => {
-          const st = toMin(l.startTime);
-          return st != null && st > cur;
-        });
-        if (active) {
-          const left = Math.max(1, toMin(active.endTime) - cur);
-          statusLine = `Сейчас: ${active.subjectName} • ещё ${left} мин`;
-        } else if (next) {
-          const diff = toMin(next.startTime) - cur;
-          statusLine = diff <= 40 ? `Перемена • след. ${next.subjectName} через ${diff} мин` : `Первый урок в ${next.startTime}`;
+      const btns = document.querySelectorAll('#dayStrip .day-card');
+      state.weekDates = [];
+      let activeIdx = 0;
+
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(mon); d.setDate(mon.getDate() + i);
+        const iso = toIso(d);
+        state.weekDates.push(iso);
+        const isAct = iso === state.selectedDate;
+        if (isAct) activeIdx = i;
+        const b = btns[i];
+        if (b) {
+          b.querySelector('.dom').textContent = d.getDate();
+          b.classList.toggle('active', isAct);
+          b.classList.toggle('today', iso === todayIso);
+          b.setAttribute('aria-selected', String(isAct));
         }
       }
+      if (dayStripGlass && !dayStripGlass.p?.on) dayStripGlass.go(activeIdx, false);
+    }
 
-      const hwPct = hwTotal ? (hwDoneCount / hwTotal) * 100 : 0;
-      const allDone = hwTotal > 0 && hwDoneCount === hwTotal;
+    function selectDayIdx(i) {
+      const iso = state.weekDates[i];
+      if (!iso || iso === state.selectedDate) return;
+      const dir = iso > state.selectedDate ? 'next' : 'prev';
+      state.selectedDate = iso;
+      loadSchedule(false, dir);
+    }
 
-      el.innerHTML = `
-        <div class="day-hero-top">
-          <div style="min-width:0;">
-            <div class="day-hero-date">${esc(formatFullDayTitle(state.selectedDate))}</div>
-            <div class="day-hero-sub">${esc(statusLine)}</div>
-          </div>
-          ${hwTotal ? `<div class="hw-pill ${allDone ? 'all-done' : ''}">${allDone ? '✓ ' : ''}ДЗ ${hwDoneCount}/${hwTotal}</div>` : ''}
-        </div>
-        ${hwTotal ? `<div class="hw-bar"><div class="hw-bar-fill" style="width:${hwPct.toFixed(1)}%"></div></div>` : ''}`;
+    async function loadSchedule(force = false, dir = '') {
+      renderWeekStrip();
+      const listEl = document.getElementById('scheduleList');
+      const cached = state.scheduleCache[state.selectedDate];
+      if (cached) renderScheduleList(cached, dir);
+      else listEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+
+      if (!cached || force) {
+        try {
+          const lessons = await fetchScheduleForDate(state.selectedDate);
+          renderScheduleList(lessons, cached ? '' : dir);
+        } catch (e) {
+          if (!cached) listEl.innerHTML = `<div class="glass-card empty">${esc(e.message)}</div>`;
+          toast(e.message);
+        }
+      }
     }
 
     function toggleHwDone(idx) {
@@ -2208,58 +1910,8 @@
       if (state.hwDone[key]) delete state.hwDone[key];
       else state.hwDone[key] = true;
       localStorage.setItem('prism_hw_done', JSON.stringify(state.hwDone));
-      const box = document.getElementById(`hw-box-${idx}`);
-      if (box) box.classList.toggle('done', Boolean(state.hwDone[key]));
-      renderDayHero(lessons);
-    }
-
-    function renderWeekStrip() {
-      const sel = fromIso(state.selectedDate);
-      const dow = (sel.getDay() + 6) % 7;
-      const mon = new Date(sel); mon.setDate(sel.getDate() - dow);
-      const sat = new Date(mon); sat.setDate(mon.getDate() + 5);
-      const months = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-      const dows = ['Пн','Вт','Ср','Чт','Пт','Сб'];
-      const todayIso = toIso(new Date());
-
-      document.getElementById('weekLabel').textContent = `${mon.getDate()} ${months[mon.getMonth()]} – ${sat.getDate()} ${months[sat.getMonth()]}`;
-      document.getElementById('todayBtn').style.display = state.selectedDate === todayIso ? 'none' : 'inline-flex';
-
-      let html = '';
-      for (let i = 0; i < 6; i++) {
-        const d = new Date(mon); d.setDate(mon.getDate() + i);
-        const iso = toIso(d);
-        html += `
-          <div class="day-pill ${iso === state.selectedDate ? 'active' : ''} ${iso === todayIso ? 'today' : ''}" onclick="selectDate('${iso}')">
-            <div class="dow">${dows[i]}</div>
-            <div class="dom">${d.getDate()}</div>
-          </div>`;
-      }
-      document.getElementById('dayStrip').innerHTML = html;
-    }
-
-    async function loadSchedule(force = false, dir = '') {
-      renderWeekStrip();
-      const listEl = document.getElementById('scheduleList');
-      const cached = state.scheduleCache[state.selectedDate];
-      if (cached) {
-        renderDayHero(cached);
-        renderScheduleList(cached, dir);
-      } else {
-        renderDayHero([]);
-        listEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-      }
-
-      if (!cached || force) {
-        try {
-          const lessons = await fetchScheduleForDate(state.selectedDate);
-          renderDayHero(lessons);
-          renderScheduleList(lessons, cached ? '' : dir);
-        } catch (e) {
-          if (!cached) listEl.innerHTML = `<div class="glass card empty">${esc(e.message)}</div>`;
-          toast(e.message);
-        }
-      }
+      const el = document.getElementById(`hw-${idx}`);
+      if (el) el.classList.toggle('done', Boolean(state.hwDone[key]));
     }
 
     function renderScheduleList(lessons, dir = '') {
@@ -2271,56 +1923,43 @@
       }
 
       if (!lessons || !lessons.length) {
-        listEl.innerHTML = '<div class="glass card empty anim-card">На этот день уроков нет</div>';
+        listEl.innerHTML = '<div class="glass-card empty anim-card">На этот день уроков нет</div>';
         return;
       }
 
       listEl.innerHTML = lessons.map((l, idx) => {
-        const live = getLiveProgress(l.startTime, l.endTime);
-        const col = subjectColor(l.subjectName);
+        const livePct = getLiveProgress(l.startTime, l.endTime);
         const isDone = Boolean(state.hwDone[hwKey(state.selectedDate, l)]);
+        const hasFooter = (l.marks && l.marks.length) || l.controlHint || l.isMissed || (l.attachments && l.attachments.length);
+
         return `
-          <div class="glass card anim-card ${live ? 'is-live' : ''}" style="--i:${idx}">
-            <div class="lesson-accent-strip" style="background:${col};"></div>
-            ${live ? `<div class="live-tag"><span class="live-dot"></span>Идёт сейчас • ещё ${live.left} мин</div>` : ''}
-            <div class="lesson-top">
-              <div class="lesson-num" style="color:${col}; border-color:${col}33;">${l.number}</div>
-              <div class="lesson-meta">
-                <h3 class="lesson-name">${esc(l.subjectName)}</h3>
-                <div class="lesson-time">${esc(l.startTime)}${l.endTime ? ' – ' + esc(l.endTime) : ''}${l.room ? ' • каб. ' + esc(l.room) : ''}</div>
+          <div class="glass-card lesson-card anim-card ${livePct != null ? 'is-live' : ''}" style="--i:${idx}">
+            <div class="lesson-grid">
+              <div class="lesson-times">
+                <div class="t-start">${esc(l.startTime || l.number + ' ур.')}</div>
+                <div class="t-end">${esc(l.endTime || '')}</div>
               </div>
-              <div class="lesson-marks">
-                ${(l.marks || []).map(m => `<span class="mark-chip ${markClass(m)}">${esc(m)}</span>`).join('')}
+              <div style="min-width:0;">
+                <div class="lesson-head-row">
+                  <h3 class="lesson-subj">${esc(l.subjectName)}</h3>
+                  ${l.room ? `<span class="lesson-room">каб. ${esc(l.room)}</span>` : ''}
+                </div>
+                ${l.homework ? `<div id="hw-${idx}" class="lesson-hw clickable ${isDone ? 'done' : ''}" onclick="toggleHwDone(${idx})">${esc(l.homework)}</div>` : ''}
+                ${(!l.homework && l.topic) ? `<div class="lesson-topic">${esc(l.topic)}</div>` : ''}
+                ${hasFooter ? `
+                  <div class="lesson-footer-row">
+                    ${(l.marks || []).map(m => `<span class="mark-chip ${markClass(m)}">${esc(m)}</span>`).join('')}
+                    ${l.controlHint ? `<span class="badge badge-control">⚡ ${esc(l.controlHint)}</span>` : ''}
+                    ${l.isMissed ? `<span class="badge badge-miss">${esc(l.absenceReason)}</span>` : ''}
+                    ${(l.attachments || []).map(a => `<a class="attach-chip" href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.title)}</a>`).join('')}
+                  </div>` : ''}
               </div>
             </div>
-            ${(l.controlHint || l.isMissed) ? `
-              <div class="badges-row">
-                ${l.controlHint ? `<span class="badge badge-control">⚡ ${esc(l.controlHint)}</span>` : ''}
-                ${l.isMissed ? `<span class="badge badge-miss">• ${esc(l.absenceReason)}</span>` : ''}
-              </div>` : ''}
-            ${l.topic ? `<div class="lesson-section"><div class="section-kicker">Тема</div>${esc(l.topic)}</div>` : ''}
-            ${l.homework ? `
-              <div id="hw-box-${idx}" class="hw-box ${isDone ? 'done' : ''}" onclick="toggleHwDone(${idx})">
-                <div class="hw-check"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-                <div style="flex:1; min-width:0;">
-                  <div class="section-kicker" style="margin-bottom:2px;">Домашнее задание</div>
-                  <div class="hw-text">${esc(l.homework)}</div>
-                </div>
-              </div>` : ''}
-            ${(l.attachments && l.attachments.length) ? `
-              <div class="attach-list">
-                ${l.attachments.map(a => `<a class="attach-chip" href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.title)}</a>`).join('')}
-              </div>` : ''}
-            ${live ? `<div class="live-progress" style="width:${live.pct.toFixed(1)}%"></div>` : ''}
+            ${livePct != null ? `<div class="live-progress" style="width:${livePct.toFixed(1)}%"></div>` : ''}
           </div>`;
       }).join('');
     }
 
-    function selectDate(iso) {
-      const dir = iso > state.selectedDate ? 'next' : (iso < state.selectedDate ? 'prev' : '');
-      state.selectedDate = iso;
-      loadSchedule(false, dir);
-    }
     function shiftDay(delta) {
       const d = fromIso(state.selectedDate);
       d.setDate(d.getDate() + delta);
@@ -2344,8 +1983,7 @@
     /* ---------- RADAR SHEET ---------- */
     function collectRadarEvents() {
       const minIso = toIso(new Date());
-      const events = [];
-      const dedup = new Set();
+      const events = [], dedup = new Set();
       Object.entries(state.scheduleCache).forEach(([dayIso, lessons]) => {
         if (dayIso < minIso) return;
         for (const l of (lessons || [])) {
@@ -2361,16 +1999,13 @@
       return events;
     }
 
-    function updateRadarBadge() {
-      const events = collectRadarEvents();
-      const el = document.getElementById('radarBadge');
-      if (!el) return;
-      el.textContent = events.length;
-      el.classList.toggle('alert', events.length > 0);
+    function updateRadarHeaderState() {
+      const btn = document.getElementById('radarHeadBtn');
+      if (btn) btn.classList.toggle('has-alert', collectRadarEvents().length > 0);
     }
 
     function openRadarSheet() {
-      renderRadarSheet();
+      renderRadarSheet(false);
       openSheet();
     }
 
@@ -2378,23 +2013,23 @@
       const events = collectRadarEvents();
       const body = events.length
         ? events.map(e => `
-          <div style="padding:13px 14px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid var(--border); margin-bottom:9px;">
+          <div style="padding:14px; border-radius:18px; background:rgba(255,255,255,0.04); border:1px solid var(--border); margin-bottom:9px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span class="badge badge-control">⚡ ${esc(e.hint)}</span>
-              <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${esc(formatHumanDate(e.dayIso))} ${esc(e.startTime)}</span>
+              <span style="font-size:12px; color:var(--muted); font-weight:600;">${esc(formatHumanDate(e.dayIso))} ${esc(e.startTime)}</span>
             </div>
-            <div style="font-size:14.5px; font-weight:700; margin-top:8px;">${esc(e.subjectName)}</div>
-            ${e.text ? `<div style="font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45; white-space:pre-wrap;">${esc(e.text)}</div>` : ''}
+            <div style="font-size:15px; font-weight:700; margin-top:8px;">${esc(e.subjectName)}</div>
+            ${e.text ? `<div style="font-size:12.5px; color:var(--text-2); margin-top:4px; line-height:1.45; white-space:pre-wrap;">${esc(e.text)}</div>` : ''}
           </div>`).join('')
         : '<div class="empty" style="padding:26px 10px;">Контрольных пока не найдено.<br>Нажми «Сканировать», чтобы проверить 2 недели вперёд.</div>';
 
       document.getElementById('sheetContent').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
           <div>
-            <h3 style="margin:0; font-size:18px; letter-spacing:-0.02em;">Радар контрольных</h3>
+            <h3 style="margin:0; font-size:19px;">Радар контрольных</h3>
             <div style="font-size:12px; color:var(--muted); margin-top:2px;">Ближайшие 14 дней</div>
           </div>
-          <button class="btn btn-accent" style="height:34px; font-size:12px;" ${scanning ? 'disabled' : ''} onclick="scanRadar()">
+          <button class="btn-white" style="flex:0 0 auto; height:36px; padding:0 16px; font-size:12.5px; border-radius:99px;" ${scanning ? 'disabled' : ''} onclick="scanRadar()">
             ${scanning ? 'Сканирую...' : 'Сканировать'}
           </button>
         </div>
@@ -2413,7 +2048,7 @@
         for (let i = 0; i < dates.length; i += 4) {
           await Promise.all(dates.slice(i, i + 4).map(d => fetchScheduleForDate(d).catch(() => null)));
         }
-        updateRadarBadge();
+        updateRadarHeaderState();
         renderRadarSheet(false);
         toast('Радар обновлён');
       } catch {
@@ -2422,16 +2057,24 @@
     }
 
     /* ---------- ATTENDANCE SHEET ---------- */
+    function updateAttHeaderCount() {
+      const el = document.getElementById('attHeadCount');
+      if (!el) return;
+      const misses = state.attendance.filter(it => it.status !== 'В').length;
+      el.textContent = misses || state.attendance.length || 0;
+    }
+
     function openAttendanceSheet() {
       openSheet();
-      if (state.attendanceLoaded) {
+      if (state.attendanceLoaded || state.attendance.length) {
         renderAttendanceSheet();
+        if (!state.attendanceLoaded) loadAttendance(false, true);
       } else {
         document.getElementById('sheetContent').innerHTML = `
-          <h3 style="margin:0 0 12px; font-size:18px;">Посещаемость</h3>
+          <h3 style="margin:0 0 12px; font-size:19px;">Посещаемость</h3>
           <div class="skeleton" style="height:68px;"></div>
           <div class="skeleton" style="height:56px;"></div>`;
-        loadAttendance(false);
+        loadAttendance(false, false);
       }
     }
 
@@ -2443,10 +2086,10 @@
 
       const listHtml = items.length
         ? items.slice(0, 60).map(it => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.055); gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px;">
             <div style="min-width:0;">
-              <div style="font-size:13.5px; font-weight:600;">${esc(it.subject)}</div>
-              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(formatHumanDate(it.date))} • ${esc(it.reason)}</div>
+              <div style="font-size:14px; font-weight:600;">${esc(it.subject)}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${esc(formatHumanDate(it.date))} • ${esc(it.reason)}</div>
             </div>
             <span class="mark-chip ${it.status === 'В' || it.status === 'У' || it.status === 'Б' ? 'm4' : 'm3'}">${esc(it.status)}</span>
           </div>`).join('')
@@ -2455,10 +2098,10 @@
       document.getElementById('sheetContent').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <h3 style="margin:0; font-size:18px; letter-spacing:-0.02em;">Посещаемость</h3>
+            <h3 style="margin:0; font-size:19px;">Посещаемость</h3>
             <div style="font-size:12px; color:var(--muted); margin-top:2px;">За последние 60 дней</div>
           </div>
-          <button class="btn" style="height:34px; font-size:12px;" onclick="loadAttendance(true)">Обновить</button>
+          <button class="head-pill" style="height:34px; font-size:12px;" onclick="loadAttendance(true, false)">Обновить</button>
         </div>
         <div class="att-stats">
           <div class="att-stat">
@@ -2477,17 +2120,16 @@
         <div>${listHtml}</div>`;
     }
 
-    async function loadAttendance(showToast = false) {
-      if (showToast) {
+    async function loadAttendance(showToast = false, silent = false) {
+      if (showToast && !silent) {
         document.getElementById('sheetContent').innerHTML = `
-          <h3 style="margin:0 0 12px; font-size:18px;">Посещаемость</h3>
+          <h3 style="margin:0 0 12px; font-size:19px;">Посещаемость</h3>
           <div class="skeleton" style="height:68px;"></div>`;
       }
       const now = new Date();
       const from = new Date(now.getTime() - 60 * 86400000);
       const q = { student_id: state.studentId, from: toIso(from), to: toIso(now) };
-      const items = [];
-      const seen = new Set();
+      const items = [], seen = new Set();
       const pushItem = (it) => {
         const key = `${it.date}|${it.subject.toLowerCase()}|${it.status}|${it.reason}`;
         if (seen.has(key)) return;
@@ -2525,7 +2167,9 @@
       items.sort((a, b) => b.date.localeCompare(a.date));
       state.attendance = items;
       state.attendanceLoaded = true;
-      renderAttendanceSheet();
+      localStorage.setItem('prism_cache_att', JSON.stringify(items));
+      updateAttHeaderCount();
+      if (!silent && document.getElementById('sheetBackdrop').classList.contains('open')) renderAttendanceSheet();
       if (showToast) toast('Посещаемость обновлена');
     }
 
@@ -2546,13 +2190,18 @@
       const newAvg = calcWeighted(combined, 0);
 
       let needHint = '';
-      const fives = neededFives(combined);
-      if (fives > 0 && fives < 25) needHint = `До ${state.targetFive.toFixed(2)} нужно ещё ${fives}×«5» (вес 1)`;
+      if (newAvg > 0 && newAvg < state.targetFive) {
+        let sum = 0, w = 0;
+        combined.forEach(m => { const n = parseInt(m.value, 10); if (n >= 1 && n <= 5) { sum += n * m.weight; w += m.weight; } });
+        let fives = 0;
+        while ((sum + fives * 5) / (w + fives) < state.targetFive && fives < 30) fives++;
+        needHint = fives < 30 ? `До ${state.targetFive.toFixed(2)} нужно ещё ${fives}×«5» (вес 1)` : '';
+      }
 
       const listHtml = marks.map(m => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.055); gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.06); gap:10px;">
           <div style="min-width:0;">
-            <div style="font-size:13px; font-weight:600;">${esc(m.controlForm || 'Оценка')}</div>
+            <div style="font-size:13.5px; font-weight:600;">${esc(m.controlForm || 'Оценка')}</div>
             <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${esc(formatHumanDate(m.date))}${m.comment ? ' • ' + esc(m.comment) : ''}</div>
           </div>
           <span class="mark-chip ${markClass(m.value)}">${esc(m.value)}${m.weight > 1 ? `<sub>×${m.weight}</sub>` : ''}</span>
@@ -2561,23 +2210,23 @@
       document.getElementById('sheetContent').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div style="min-width:0;">
-            <h3 style="margin:0; font-size:18px; letter-spacing:-0.02em;">${esc(s.subjectName)}</h3>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${esc(state.selectedPeriod)}</div>
+            <h3 style="margin:0; font-size:19px;">${esc(s.subjectName)}</h3>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">${esc(state.selectedPeriod)}</div>
           </div>
-          <div style="font-size:28px; font-weight:800; letter-spacing:-0.03em; color:${avgColor(newAvg)}">${newAvg > 0 ? newAvg.toFixed(2) : '—'}</div>
+          <div style="font-size:30px; font-weight:800; letter-spacing:-0.03em; color:${avgColor(newAvg)}">${newAvg > 0 ? newAvg.toFixed(2) : '—'}</div>
         </div>
-        ${needHint ? `<div style="margin-top:8px; font-size:12px; color:var(--accent); font-weight:600;">${esc(needHint)}</div>` : ''}
+        ${needHint ? `<div style="margin-top:8px; font-size:12.5px; color:var(--green); font-weight:600;">${esc(needHint)}</div>` : ''}
 
         <div class="calc-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:11px; font-weight:700; letter-spacing:0.06em; color:var(--muted);">КАЛЬКУЛЯТОР ОЦЕНОК</span>
-            ${state.simMarks.length ? `<button class="btn" style="height:26px; padding:0 10px; font-size:11px;" onclick="state.simMarks=[]; renderSubjectSheet()">Сбросить</button>` : ''}
+            ${state.simMarks.length ? `<button class="head-pill" style="height:28px; padding:0 11px; font-size:11px;" onclick="state.simMarks=[]; renderSubjectSheet()">Сбросить</button>` : ''}
           </div>
           <div class="calc-row">
-            ${[1, 2, 3].map(w => `<button class="pill ${state.simWeight===w?'active':''}" onclick="state.simWeight=${w}; renderSubjectSheet()">Вес ×${w}</button>`).join('')}
+            ${[1, 2, 3].map(w => `<button class="period-pill ${state.simWeight===w?'active':''}" style="height:32px; padding:0 13px; font-size:12px;" onclick="state.simWeight=${w}; renderSubjectSheet()">Вес ×${w}</button>`).join('')}
           </div>
           <div class="calc-row">
-            ${[5, 4, 3, 2].map(v => `<button class="mark-chip ${markClass(v)}" style="flex:1; height:40px; font-size:14px; cursor:pointer;" onclick="addSimMark(${v})">+${v}</button>`).join('')}
+            ${[5, 4, 3, 2].map(v => `<button class="mark-chip ${markClass(v)}" style="flex:1; height:42px; font-size:15px; cursor:pointer;" onclick="addSimMark(${v})">+${v}</button>`).join('')}
           </div>
           ${state.simMarks.length ? `
             <div class="marks-wrap" style="margin-top:10px;">
@@ -2586,7 +2235,7 @@
         </div>
 
         <div style="margin-top:16px;">
-          <div class="section-kicker" style="margin-bottom:6px;">Выставленные оценки</div>
+          <div style="font-size:11px; font-weight:700; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px;">ВЫСТАВЛЕННЫЕ ОЦЕНКИ</div>
           ${listHtml || '<div class="empty" style="padding:18px;">Оценок пока нет</div>'}
         </div>`;
     }
@@ -2596,7 +2245,103 @@
       renderSubjectSheet();
     }
 
-    /* ---------- SHEET, GESTURES & GLASS SHEEN ---------- */
+    /* ---------- PROFILE SHEETS & SETTINGS ---------- */
+    function openReauthSheet() {
+      document.getElementById('sheetContent').innerHTML = `
+        <h3 style="margin:0 0 6px; font-size:19px;">Обновить вход</h3>
+        <p style="margin:0 0 14px; font-size:13px; color:var(--text-2); line-height:1.5;">
+          Открой официальный дневник, нажми закладку <b>Prism</b> — сессия обновится автоматически. Если открыл с рабочего стола, вставь ключ из буфера ниже.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button class="btn-white" style="width:100%;" onclick="pasteLoginFromClipboard()">Вставить ключ из буфера обмена</button>
+          <a class="btn-outline" href="https://dnevnik.edurb.ru" target="_blank" rel="noopener">Открыть dnevnik.edurb.ru</a>
+          <button class="btn-outline" onclick="copyBookmarklet()">Скопировать скрипт для закладки</button>
+        </div>`;
+      openSheet();
+    }
+
+    function openExtraSheet() {
+      document.getElementById('sheetContent').innerHTML = `
+        <h3 style="margin:0 0 14px; font-size:19px;">Дополнительные функции</h3>
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button class="btn-outline" style="justify-content:space-between; padding:0 16px;" onclick="closeSheet(); setTimeout(openRadarSheet, 220);">
+            <span>Радар контрольных (14 дней)</span>
+            <span style="color:var(--muted); font-size:12px;">Открыть →</span>
+          </button>
+          <button class="btn-outline" style="justify-content:space-between; padding:0 16px;" onclick="closeSheet(); setTimeout(openAttendanceSheet, 220);">
+            <span>Посещаемость (60 дней)</span>
+            <span style="color:var(--muted); font-size:12px;">Открыть →</span>
+          </button>
+          <button class="btn-outline" style="justify-content:space-between; padding:0 16px;" onclick="copyShareKey()">
+            <span>Скопировать ключ сессии</span>
+            <span style="color:var(--muted); font-size:12px;">В буфер</span>
+          </button>
+          <button class="btn-outline" style="justify-content:space-between; padding:0 16px; color:#ff8a94; border-color:rgba(255,94,108,0.28);" onclick="clearCache()">
+            <span>Очистить локальный кэш</span>
+            <span style="font-size:12px;">Сбросить</span>
+          </button>
+        </div>`;
+      openSheet();
+    }
+
+    function toggleNotifyPref(on) {
+      state.notifyNew = Boolean(on);
+      localStorage.setItem('prism_notify_new', String(state.notifyNew));
+    }
+
+    function toggleSoundPref(on) {
+      state.soundOn = Boolean(on);
+      localStorage.setItem('prism_sound', String(state.soundOn));
+      if (window.LiquidGlass) {
+        window.LiquidGlass.config.sound = state.soundOn ? 0.45 : 0;
+        if (state.soundOn) window.LiquidGlass.play('drop', { loud: 0.4 });
+      }
+    }
+
+    function openTelegram() { window.open('https://t.me/krevlo', '_blank', 'noopener'); }
+    function copyTg() { copyText('@krevlo').then(ok => toast(ok ? '@krevlo скопирован' : 'Ошибка')); }
+
+    function renderGlowGrid() {
+      const el = document.getElementById('glowGrid');
+      if (!el) return;
+      el.innerHTML = GLOWS.map(g => {
+        const active = g.id === state.glowId;
+        return `
+          <div class="glow-opt ${active ? 'active' : ''}" style="--dot-rgb:${g.rgb}" onclick="applyGlow('${g.id}')">
+            <div class="glow-dot" style="background:${g.hex};">
+              ${active ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+            </div>
+            <span class="glow-lbl">${esc(g.label)}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderThresholdGrid() {
+      const el = document.getElementById('thresholdGrid');
+      if (!el) return;
+      el.innerHTML = [4.50, 4.55, 4.60, 4.65].map(v =>
+        `<button class="thresh-btn ${Math.abs(state.targetFive - v) < 0.001 ? 'active' : ''}" data-glass="button" onclick="setTarget(${v})">${v.toFixed(2)}</button>`
+      ).join('');
+    }
+
+    function renderProfile() {
+      document.getElementById('profAccountTitle').textContent = `Аккаунт подключён (ID ${state.studentId || '—'})`;
+      const ni = document.getElementById('notifyInput');
+      if (ni) ni.checked = state.notifyNew;
+      const si = document.getElementById('soundInput');
+      if (si) si.checked = state.soundOn;
+      renderGlowGrid();
+      renderThresholdGrid();
+    }
+
+    function setTarget(v) {
+      state.targetFive = v;
+      localStorage.setItem('prism_target_five', String(v));
+      renderThresholdGrid();
+      if (state.activeTab === 'marks') renderMarks();
+    }
+
+    /* ---------- SHEET & GESTURES ---------- */
     function openSheet() {
       const box = document.getElementById('sheetBox');
       box.style.transform = '';
@@ -2609,31 +2354,13 @@
       document.getElementById('sheetBackdrop').classList.remove('open');
     }
 
-    (function initInteractions() {
-      // Sticky morphing topbar on scroll
-      const topbar = document.getElementById('topbar');
-      window.addEventListener('scroll', () => {
-        topbar.classList.toggle('scrolled', window.scrollY > 14);
-      }, { passive: true });
-
-      // Subtle liquid glass cursor sheen on desktop
-      document.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const card = e.target.closest?.('.glass');
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        card.style.setProperty('--my', `${e.clientY - r.top}px`);
-      }, { passive: true });
-
-      // Drag down to close Bottom Sheet
+    (function initGestures() {
       const sheet = document.getElementById('sheetBox');
       let startY = 0, dy = 0, dragging = false;
       sheet.addEventListener('touchstart', (e) => {
         if (sheet.scrollTop > 0) return;
         startY = e.touches[0].clientY;
-        dy = 0;
-        dragging = true;
+        dy = 0; dragging = true;
       }, { passive: true });
       sheet.addEventListener('touchmove', (e) => {
         if (!dragging) return;
@@ -2651,14 +2378,14 @@
         else sheet.style.transform = '';
       });
 
-      // Swipe days left/right in Schedule
-      const sched = document.getElementById('tab-schedule');
+      // Свайп дней только на списке уроков (чтобы не мешать перетаскиванию капли по #dayStrip)
+      const list = document.getElementById('scheduleList');
       let sx = 0, sy = 0;
-      sched.addEventListener('touchstart', (e) => {
+      list.addEventListener('touchstart', (e) => {
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
       }, { passive: true });
-      sched.addEventListener('touchend', (e) => {
+      list.addEventListener('touchend', (e) => {
         const dx = e.changedTouches[0].clientX - sx;
         const vy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(vy) * 1.6) {
@@ -2667,81 +2394,53 @@
       }, { passive: true });
     })();
 
-    /* ---------- PROFILE ---------- */
-    function renderSwatches() {
-      const el = document.getElementById('accentSwatches');
-      if (!el) return;
-      el.innerHTML = ACCENTS.map(a =>
-        `<div class="swatch ${a.id === state.accentId ? 'active' : ''}" style="background:${a.hex};" onclick="applyAccent('${a.id}')"></div>`
-      ).join('');
-    }
-    function renderProfile() {
-      document.getElementById('profStudentId').textContent = `ID ${state.studentId || '—'}`;
-      document.getElementById('profHeroId').textContent = `ID ${state.studentId || '—'} • Моя школа`;
-      document.getElementById('targetValueLabel').textContent = state.targetFive.toFixed(2);
-
-      const allMarks = state.subjects.flatMap(s => s.periods.flatMap(p => p.marks));
-      const gpa = calcWeighted(allMarks, 0);
-      document.getElementById('profHeroStats').innerHTML = `
-        <span>Балл: <b style="color:${avgColor(gpa)}">${gpa > 0 ? gpa.toFixed(2) : '—'}</b></span>
-        <span>Оценок: <b style="color:var(--text)">${allMarks.length}</b></span>`;
-
-      const vals = [4.50, 4.60, 4.65];
-      const idx = Math.max(0, vals.findIndex(v => Math.abs(v - state.targetFive) < 0.001));
-      const seg = document.getElementById('targetSeg');
-      seg.style.setProperty('--idx', idx);
-      seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === idx));
-      renderSwatches();
-    }
-    function setTarget(v) {
-      state.targetFive = v;
-      localStorage.setItem('prism_target_five', String(v));
-      renderProfile();
-      if (state.activeTab === 'marks') renderMarks();
-    }
-
     /* ---------- NAVIGATION ---------- */
-    const TAB_ORDER = ['schedule', 'marks', 'profile'];
     function switchTab(tab) {
       state.activeTab = tab;
-      const idx = TAB_ORDER.indexOf(tab);
-      document.getElementById('dock').style.setProperty('--idx', Math.max(0, idx));
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.dock-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
-      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.querySelectorAll('.dock-btn').forEach(el => {
+        const on = el.dataset.tab === tab;
+        el.classList.toggle('active', on);
+        el.setAttribute('aria-selected', String(on));
+      });
+      const activeSection = document.getElementById(`tab-${tab}`);
+      activeSection.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tab === 'schedule') loadSchedule(false);
       if (tab === 'marks') renderMarks();
       if (tab === 'profile') renderProfile();
+      refreshGlassIn(activeSection);
     }
 
     async function refreshCurrent() {
       if (!state.token) return;
-      const btn = document.getElementById('refreshBtn');
-      btn.classList.add('spinning');
+      document.querySelectorAll('[data-sync-btn]').forEach(b => b.classList.add('spinning'));
       try {
         if (state.activeTab === 'schedule') await loadSchedule(true);
         else await loadMarks(true);
       } finally {
-        setTimeout(() => btn.classList.remove('spinning'), 350);
+        setTimeout(() => document.querySelectorAll('[data-sync-btn]').forEach(b => b.classList.remove('spinning')), 350);
       }
     }
 
     function initApp() {
-      applyAccent(state.accentId);
+      applyGlow(state.glowId);
       setupBookmarkletBtn();
       parseHashAuth(location.hash);
+      updateSyncLabels();
+      updateAttHeaderCount();
       const authed = Boolean(state.token && state.studentId);
       document.getElementById('loginView').style.display = authed ? 'none' : 'block';
-      document.getElementById('dockWrap').style.display = authed ? 'block' : 'none';
-      document.getElementById('refreshBtn').style.display = authed ? 'inline-flex' : 'none';
+      document.getElementById('dockWrap').style.display = authed ? 'flex' : 'none';
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       if (authed) {
-        updateRadarBadge();
+        updateRadarHeaderState();
         renderProfile();
         switchTab('schedule');
         loadMarks(false);
+        loadAttendance(false, true);
       }
+      initLiquidGlassExtras();
     }
 
     initApp();
