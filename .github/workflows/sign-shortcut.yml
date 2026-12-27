@@ -1,0 +1,36 @@
+name: Sign iOS Shortcut
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'shortcuts/Prism-Login.unsigned.plist'
+      - '.github/workflows/sign-shortcut.yml'
+
+jobs:
+  sign:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Convert XML plist to unsigned binary .shortcut
+        run: |
+          mkdir -p out
+          cp shortcuts/Prism-Login.unsigned.plist out/Prism-Login.unsigned.shortcut
+          plutil -lint out/Prism-Login.unsigned.shortcut
+          plutil -convert binary1 out/Prism-Login.unsigned.shortcut
+
+      - name: Sign shortcut with Apple CLI (mode anyone)
+        run: |
+          shortcuts sign \
+            --mode anyone \
+            --input out/Prism-Login.unsigned.shortcut \
+            --output out/Prism-Login.shortcut
+          ls -lh out/Prism-Login.shortcut
+
+      - name: Upload signed shortcut
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prism-Login-shortcut
+          path: out/Prism-Login.shortcut
